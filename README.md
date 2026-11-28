@@ -8,6 +8,12 @@ NJ-Flush is a free, open-source Windows tool. It frees RAM, calms busy apps on t
 
 It is one `.exe`. No admin prompt after the first run, no service, no driver, no account.
 
+**Install (PowerShell, one line):**
+
+```powershell
+irm https://github.com/NJ-Burrito/NJ-Flush/releases/latest/download/NJ-Flush.exe -OutFile NJ-Flush.exe; Start-Process .\NJ-Flush.exe
+```
+
 | Flush | What it does | Animation | Shortcut |
 |---|---|---|---|
 | **RAM** | trims idle background apps, drops the low-priority cache, stops leftover helper processes | a toilet | Ctrl+Alt+R |

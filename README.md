@@ -47,7 +47,7 @@ The RAM variants in detail:
 |---|---|
 | under 80% | **Light flush**: one press, a half drain |
 | 80 to 89% | **Medium flush**: the full swirl |
-| 90 to 95% | **Heavy flush**: murky water, two presses, the bowl shakes, water splashes |
+| 90 to 95% | **Heavy flush**: two presses, the bowl shakes, water splashes |
 | 96% and up | **Clogged**: the water rises, the press fails, a plunger goes in three times, then it bursts free |
 
 Below 75% RAM in use (Settings > Flush RAM from) a RAM flush does nothing and says so. The cache it would throw away is free
@@ -99,7 +99,7 @@ The panel, the widget and the overlays have an Arabic version with right-to-left
 | Deep flush | the panel's RAM page: the 1.2 flush (empties every working set, writes changed pages to disk, purges the whole cache); use it rarely |
 | Watch an animation without flushing | right-click > **Preview animations**, or Settings > Preview |
 | Update | right-click > **Check for updates...**, or Settings > Updates. A newer GitHub release is downloaded, checked against its SHA-256 and swapped in; the widget restarts by itself. |
-| Remove it | right-click > **Uninstall NJ-Flush...** |
+| Remove it | run `NJ-Flush.exe /uninstall` as administrator (removes the scheduled task), then delete `%LOCALAPPDATA%\NJ-Flush` |
 
 ### Command-line switches
 

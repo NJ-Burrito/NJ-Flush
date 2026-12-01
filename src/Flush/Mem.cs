@@ -66,28 +66,23 @@ static class Mem {
         return ok.Count == commands.Length ? "commands " + string.Join(",", commands) : "commands " + string.Join(",", ok) + " of " + string.Join(",", commands) + " (no admin rights?)";
     }
 
-    // 1.3: Explorer is closed through Restart Manager (it saves its state and comes back), never killed: a kill in the middle of
-    // a page-fault storm was part of the 11-27 freezes. Started by hand only if it does not come back.
-    [StructLayout(LayoutKind.Sequential)] struct RmProcess { public int Pid; public System.Runtime.InteropServices.ComTypes.FILETIME Start; }
-    [DllImport("rstrtmgr.dll", CharSet = CharSet.Unicode)] static extern int RmStartSession(out uint h, int flags, StringBuilder key);
-    [DllImport("rstrtmgr.dll", CharSet = CharSet.Unicode)] static extern int RmRegisterResources(uint h, uint nFiles, string[] files, uint nApps, RmProcess[] apps, uint nSvc, string[] svc);
-    [DllImport("rstrtmgr.dll")] static extern int RmShutdown(uint h, uint flags, IntPtr cb);
-    [DllImport("rstrtmgr.dll")] static extern int RmRestart(uint h, int reserved, IntPtr cb);
-    [DllImport("rstrtmgr.dll")] static extern int RmEndSession(uint h);
+    // 1.3.1 (12-01 report): Restart Manager sent Explorer WM_ENDSESSION, Explorer tore down the desktop, taskbar and Start, then
+    // refused to exit, so RmShutdown failed and nothing restarted it (flush.log 12-01 11:11 "Explorer not restarted": a dead shell).
+    // Now: Explorer's own clean exit (WM_USER+436 to the taskbar), ended if it is still there after 5 s, then brought back.
+    // Success means a taskbar exists again, not only an explorer.exe process.
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr FindWindow(string cls, string name);
+    [DllImport("user32.dll")] static extern bool PostMessage(IntPtr h, uint msg, IntPtr w, IntPtr l);
+    static bool Taskbar() { return FindWindow("Shell_TrayWnd", null) != IntPtr.Zero; }
+    static bool WaitFor(Func<bool> ok, int ms) { for (int t = 0; t < ms && !ok(); t += 200) Thread.Sleep(200); return ok(); }
     public static bool RestartExplorerGently() {
         var ex = Process.GetProcessesByName("explorer");
         if (ex.Length == 0) return false;
-        uint h; var key = new StringBuilder(64);
-        if (RmStartSession(out h, 0, key) != 0) return false;
-        bool ok = false;
-        try {
-            var apps = ex.Select(p => { long t = p.StartTime.ToFileTime(); return new RmProcess { Pid = p.Id, Start = new System.Runtime.InteropServices.ComTypes.FILETIME { dwLowDateTime = (int)(t & 0xFFFFFFFF), dwHighDateTime = (int)(t >> 32) } }; }).ToArray();
-            if (RmRegisterResources(h, 0, null, (uint)apps.Length, apps, 0, null) == 0 && RmShutdown(h, 0, IntPtr.Zero) == 0) { ok = true; RmRestart(h, 0, IntPtr.Zero); }
-        } catch (Exception) { }
-        finally { RmEndSession(h); }
-        for (int i = 0; i < 40 && Process.GetProcessesByName("explorer").Length == 0; i++) Thread.Sleep(150);
-        if (Process.GetProcessesByName("explorer").Length == 0) try { Process.Start("explorer.exe"); } catch (Exception) { }
-        return ok;
+        IntPtr tray = FindWindow("Shell_TrayWnd", null);
+        if (tray != IntPtr.Zero) PostMessage(tray, 0x5B4, IntPtr.Zero, IntPtr.Zero);
+        foreach (var p in ex) try { if (!p.WaitForExit(5000)) { p.Kill(); p.WaitForExit(3000); } } catch (Exception) { }  // sabotage-ok: best effort per process; the outcome is the taskbar check below
+        // Winlogon brings the shell back by itself after a kill; start it only if nothing did
+        if (!WaitFor(() => Process.GetProcessesByName("explorer").Length > 0, 3000)) try { Process.Start("explorer.exe"); } catch (Exception) { }  // sabotage-ok: best effort; WaitFor(Taskbar) decides success
+        return WaitFor(Taskbar, 15000);
     }
 
     // RAMMap-style snapshot from the kernel's own page lists (locale-independent, no extra tools); shown by BreakdownWindow

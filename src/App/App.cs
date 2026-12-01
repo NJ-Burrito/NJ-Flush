@@ -5,7 +5,7 @@
 //                          (empty working sets, flush modified list, purge standby cache), then starts the widget.
 //   /preview <tier>     -> plays one tier's animation (light|medium|heavy|clogged) without flushing.
 //   /widget             -> tiny RAM widget above the clock: live "XX%  used/total GB", dim until hovered,
-//                          double-click = the panel, Ctrl+Alt+F = flush all; right-click = flushes, previews, settings, uninstall.
+//                          double-click = the panel, Ctrl+Alt+F = flush all; right-click = flushes, previews, settings, quit.
 //   /uninstall          -> (elevated) removes the task; the widget menu runs it.
 //   /settings           -> the settings window on its own.   /update -> install the latest release quietly.
 //   /panel (or /breakdown) -> the panel on its own: RAM, CPU, GPU and the efficiency guard, with a flush button each.

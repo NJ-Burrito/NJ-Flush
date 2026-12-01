@@ -313,7 +313,7 @@ static partial class Overlay {
                 </LinearGradientBrush></Ellipse.Stroke>
               </Ellipse>
 
-              <!-- clogged: the water rising to the rim, murky, with gunk afloat -->
+              <!-- clogged: the water rising to the rim, red -->
               <Canvas x:Name='Rise' Canvas.Left='56' Canvas.Top='146' Width='188' Height='236' Opacity='0' RenderTransformOrigin='0.5,0.5'>
                 <Canvas.RenderTransform><ScaleTransform x:Name='RiseScale' ScaleX='0.8' ScaleY='0.8'/></Canvas.RenderTransform>
                 <Ellipse Width='188' Height='236' Stroke='#FECACA' StrokeThickness='3'>
@@ -322,10 +322,6 @@ static partial class Overlay {
                   </RadialGradientBrush></Ellipse.Fill>
                 </Ellipse>
                 <Ellipse Canvas.Left='10' Canvas.Top='12' Width='168' Height='212' Stroke='#66FFFFFF' StrokeThickness='1.2'/>
-                <Ellipse Canvas.Left='58' Canvas.Top='150' Width='38' Height='17' RenderTransformOrigin='0.5,0.5' Fill='#7A4A2A'><Ellipse.RenderTransform><RotateTransform Angle='-18'/></Ellipse.RenderTransform></Ellipse>
-                <Ellipse Canvas.Left='62' Canvas.Top='151' Width='24' Height='8' Fill='#A9714A' Opacity='0.7'/>
-                <Ellipse Canvas.Left='112' Canvas.Top='118' Width='28' Height='13' RenderTransformOrigin='0.5,0.5' Fill='#5E3B22'><Ellipse.RenderTransform><RotateTransform Angle='22'/></Ellipse.RenderTransform></Ellipse>
-                <Ellipse Canvas.Left='84' Canvas.Top='186' Width='24' Height='11' Fill='#6B4426'/>
                 <Path Data='M26,66 C42,34 96,22 148,40 C102,44 62,54 26,66 Z'>
                   <Path.Fill><LinearGradientBrush StartPoint='0,0' EndPoint='1,1'><GradientStop Color='#CCFFFFFF' Offset='0'/><GradientStop Color='#00FFFFFF' Offset='1'/></LinearGradientBrush></Path.Fill>
                 </Path>
@@ -374,7 +370,6 @@ static partial class Overlay {
               </RadialGradientBrush></Ellipse.Fill>
               <Ellipse.RenderTransform><ScaleTransform x:Name='PuddleS' ScaleX='0' ScaleY='0'/></Ellipse.RenderTransform>
             </Ellipse>
-            <Canvas x:Name='Stink' Opacity='0'/>
             <Canvas x:Name='Splash' Canvas.Left='220' Canvas.Top='276'/>
             <Rectangle x:Name='Alarm' Canvas.Left='8' Canvas.Top='8' Width='424' Height='424' RadiusX='26' RadiusY='26' Opacity='0' IsHitTestVisible='False'>
               <Rectangle.Fill><RadialGradientBrush><GradientStop Color='#00DC2626' Offset='0'/><GradientStop Color='#00DC2626' Offset='0.6'/><GradientStop Color='#A8DC2626' Offset='1'/></RadialGradientBrush></Rectangle.Fill>

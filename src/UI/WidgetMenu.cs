@@ -52,10 +52,7 @@ partial class Widget {
         menu.Items.Add(Tx.T("menu.reset_pos"), null, delegate { Settings.WidgetX = Settings.WidgetY = -1; Settings.Save(); Pin(); });
         updateItem = (ToolStripMenuItem)menu.Items.Add(Tx.T("menu.check"), null, delegate { Updater.Interactive(this); });
         if (updateTag != null) { updateItem.Text = Tx.F("menu.update_to", updateTag); updateItem.Font = new Font(updateItem.Font, FontStyle.Bold); }
-        menu.Items.Add(Tx.T("menu.uninstall"), null, delegate {
-            if (Tx.Box(null, Tx.T("menu.uninstall_q"), "NJ-Flush", MessageBoxButtons.OKCancel, MessageBoxIcon.Question) == DialogResult.OK) { App.Uninstall(); Close(); }
-        });
-        menu.Items.Add(Tx.T("menu.close"), null, delegate { Close(); });
+        menu.Items.Add(Tx.T("menu.quit"), null, delegate { Close(); });
         menu.Opening += delegate {   // shortcuts shown next to their actions, as they are set now
             allItem.ShortcutKeyDisplayString = Settings.Hotkey ? Settings.Keys_[0] : "";
             for (int i = 0; i < 3; i++) oneItems[i].ShortcutKeyDisplayString = Settings.Hotkey ? Settings.Keys_[i + 1] : "";

@@ -32,7 +32,7 @@ static partial class Overlay {
     static readonly string[] Accents = { "#22D3EE", "#2DD4BF", "#FB923C", "#F87171" };
     static readonly int[] PreviewPct = { 72, 84, 93, 97 };
     // water and button colours: { in, mid, out }
-    static readonly string[] Clean = { "#CFFAFE", "#22D3EE", "#0E7490" }, Murky = { "#FFEDD5", "#FB923C", "#9A3412" }, Red = { "#FEE2E2", "#F87171", "#7F1D1D" };
+    static readonly string[] Clean = { "#CFFAFE", "#22D3EE", "#0E7490" }, Red = { "#FEE2E2", "#F87171", "#7F1D1D" };
 
     // ponytail: fixed thresholds (Nader 2026-11-23); under 70% still plays the light flush
     public static int TierOf(double pct) { return pct >= 96 ? 3 : pct >= 90 ? 2 : pct >= 80 ? 1 : 0; }
@@ -77,7 +77,7 @@ static partial class Overlay {
         var rim = (WS.Ellipse)n("RimWash"); var spark = (W.UIElement)n("Spark"); var sparkS = (WM.ScaleTransform)n("SparkS");
         var duckS = (WM.ScaleTransform)n("DuckS"); var duckR = (WM.RotateTransform)n("DuckR"); var duckT = (WM.TranslateTransform)n("DuckT");
         var glints = (WC.Canvas)n("Glints"); var puddle = (W.UIElement)n("Puddle"); var puddleS = (WM.ScaleTransform)n("PuddleS");
-        var alarm = (W.UIElement)n("Alarm"); var flash = (W.UIElement)n("Flash"); var stink = (WC.Canvas)n("Stink");
+        var alarm = (W.UIElement)n("Alarm"); var flash = (W.UIElement)n("Flash");
         var tpRot = (WM.RotateTransform)n("TpRot"); var leafRot = (WM.RotateTransform)n("LeafRot");
         var msg = (WC.TextBlock)n("Msg"); var msgScale = (WM.ScaleTransform)n("MsgScale");
         var tierText = (WC.TextBlock)n("Tier"); var pill = (WC.Border)n("Pill");
@@ -103,7 +103,7 @@ static partial class Overlay {
         pill.Background = new WM.SolidColorBrush(C("#E00B1220"));  // dark pill: readable on any desktop
         pill.BorderBrush = new WM.SolidColorBrush(Alpha(accent, 0x88));
         ((WM.GradientStop)n("Glow")).Color = Alpha(accent, 0x40);
-        string[] btnCol = tier == 2 ? Murky : tier == 3 ? Red : Clean;
+        string[] btnCol = tier == 3 ? Red : Clean;
         btnHi.Color = C(btnCol[0]); btnLo.Color = C(btnCol[2]);
         Action<string[], int> tintWater = (cols, t) => { for (int i = 0; i < 3; i++) Tint(water[i], cols[i], t); };
         string dropCol = tier == 2 ? "#FDBA74" : tier == 3 ? "#FCA5A5" : "#7DD3FC";
@@ -212,26 +212,6 @@ static partial class Overlay {
             b.Ring.BeginAnimation(W.UIElement.OpacityProperty, KD(rdur, 0, 0.95, 40, 0.8, 330, 0));
         };
 
-        // clogged: red murk; steam-stink wisps on the heavy tier
-        for (int i = 0; i < 3; i++) {
-            var wisp = new WC.Canvas { RenderTransform = new WM.TranslateTransform() };
-            string d = "M0,0 C9,-12 -9,-24 0,-36 C9,-48 -9,-60 0,-72";
-            wisp.Children.Add(Ln(d, Brs("#3F6212", 130), 6)); wisp.Children.Add(Ln(d, Brs("#BEF264", 225), 3.2));
-            stink.Children.Add(At(wisp, 190 + i * 30, 250 - (i % 2) * 14));
-        }
-        Action stinkOn = () => {
-            stink.BeginAnimation(W.UIElement.OpacityProperty, A(0, 1, 400, null));
-            int i = 0;
-            foreach (WC.Canvas w in stink.Children) {
-                var t = (WM.TranslateTransform)w.RenderTransform;
-                t.BeginAnimation(WM.TranslateTransform.YProperty, new WA.DoubleAnimation(0, -34, Ms(1100 + i * 140)) { BeginTime = Ms(i * 260), RepeatBehavior = WA.RepeatBehavior.Forever, EasingFunction = QOut });
-                var ok = K(0, 0, 250, 1, 1100 + i * 140, 0); ok.BeginTime = Ms(i * 260); ok.RepeatBehavior = WA.RepeatBehavior.Forever;
-                w.BeginAnimation(W.UIElement.OpacityProperty, ok);
-                i++;
-            }
-        };
-        Action stinkOff = () => stink.BeginAnimation(W.UIElement.OpacityProperty, A(null, 0, 500, null));
-
         // glints at the end of a flush (peak-end): three small four-point stars on the clean porcelain
         var gl = new System.Collections.Generic.List<Tuple<WS.Path, WM.ScaleTransform>>();
         double[][] gpos = { new double[] { 62, 58 }, new double[] { 60, 200 }, new double[] { 238, 252 } };
@@ -295,15 +275,14 @@ static partial class Overlay {
             at(620, () => flush(1440, 2500, 0.08, 1.7, 0.86, 3));
             at(3150, () => { refill(); burst(5, 36, 30); });
             endAt = 3750;
-        } else if (tier == 2) {         // heavy: murky water, two presses, the bowl shakes, big splash
-            at(250, () => { tintWater(Murky, 450); stinkOn(); });
+        } else if (tier == 2) {         // heavy: two presses, the bowl shakes, big splash
             at(450, () => pressH(8));
             at(590, ring);
             at(760, () => pressH(13));
             at(900, ring);
             at(950, () => { flush(2520, 2900, 0.05, 2.0, 0.8, 6); Shake(shake, 3, 26); });
             at(3250, () => { bigBurst(); S2(puddleS, A(0, 1, 520, COut)); });
-            at(3900, () => { refill(); tintWater(Clean, 600); stinkOff(); puddle.BeginAnimation(W.UIElement.OpacityProperty, A(null, 0, 600, null)); });
+            at(3900, () => { refill(); puddle.BeginAnimation(W.UIElement.OpacityProperty, A(null, 0, 600, null)); });
             endAt = 4500;
         } else {                        // clogged: water rises, the press fails, plunger x3, then it bursts free
             at(200, () => {

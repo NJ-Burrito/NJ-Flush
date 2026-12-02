@@ -280,6 +280,8 @@ static class Tx {
         R("set.auto_update", "Check for updates once a day", "تحقق من التحديثات مرة في اليوم"),
         R("set.check_now", "Check now", "تحقق الآن"),
         R("set.version", "You have version {0}", "الإصدار الحالي: {0}"),
+        R("set.about", "About", "حول"),
+        R("set.made_by", "NJ-Flush {0}, free and open source. Made by Nader Alzghoul.", "NJ-Flush {0}، أداة مجانية مفتوحة المصدر. من تطوير نادر الزغول."),
         R("set.reset_all", "Reset everything to defaults", "إعادة كل شيء إلى الإعدادات الافتراضية"),
         R("set.reset_q", "Reset every setting to its default? Your kept-out apps stay.", "هل تريد إعادة كل الإعدادات إلى قيمها الافتراضية؟ تبقى تطبيقاتك المستبعدة كما هي."),
         R("set.reset_done", "Settings are back to their defaults.", "عادت الإعدادات إلى قيمها الافتراضية."),

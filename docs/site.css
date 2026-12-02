@@ -247,3 +247,6 @@ footer .alt { grid-column: 1 / -1; border-block-start: 1px solid var(--line); pa
 bdi { white-space: nowrap; }
 @media (max-width: 560px) { .scale span:nth-child(4) { visibility: hidden; } }
 .btn { max-width: 100%; } .btn > :not(svg) { min-width: 0; }
+
+/* Nader Alzghoul's signature in the footer (NJ-Kit nj-signature-kit): ink follows the text colour, the click glow is the accent */
+footer nj-signature { color: var(--text); --nj-sig-glow: var(--accent); inline-size: min(100%, 300px); margin-block-start: 8px; }

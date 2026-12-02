@@ -367,3 +367,21 @@ public class Strings {
         } finally { Tx.Ar = false; }
     }
 }
+
+// The signature in Settings > About (Signature.cs): the three embedded pictures exist, and each clip decodes frame by frame at the size the card shows
+public class SignatureClips {
+    [Fact] public void The_still_and_both_clips_are_embedded_and_decode_as_full_frames() {
+        var asm = typeof(Tx).Assembly;
+        using (var st = asm.GetManifestResourceStream("sig-still.png")) Assert.NotNull(st);
+        foreach (var name in new[] { "sig-write.gif", "sig-flourish.gif" }) using (var st = asm.GetManifestResourceStream(name)) {
+            Assert.NotNull(st);
+            var dec = new System.Windows.Media.Imaging.GifBitmapDecoder(st, System.Windows.Media.Imaging.BitmapCreateOptions.PreservePixelFormat, System.Windows.Media.Imaging.BitmapCacheOption.OnDemand);
+            Assert.True(dec.Frames.Count >= 30, name);
+            foreach (int i in new[] { 0, dec.Frames.Count - 1 }) {
+                var f = dec.Frames[i];
+                Assert.Equal(600, f.PixelWidth); Assert.Equal(250, f.PixelHeight);   // whole frames, so the player needs no compositing
+                Assert.True(((System.Windows.Media.Imaging.BitmapMetadata)f.Metadata).GetQuery("/grctlext/Delay") is ushort, name);   // the delay Signature.cs reads
+            }
+        }
+    }
+}

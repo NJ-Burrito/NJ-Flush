@@ -210,3 +210,8 @@ Scheduler, Python + ffmpeg for the sound mix, Pillow for the icon, plain HTML/CS
 ## Licence
 
 MIT, see [LICENSE](LICENSE). Made by Nader Alzghoul.
+
+<a href="https://nj-burrito.github.io/"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/signature/nj-signature-dark.gif">
+  <img src="docs/signature/nj-signature-light.gif" alt="Nader Alzghoul's signature" width="360">
+</picture></a>

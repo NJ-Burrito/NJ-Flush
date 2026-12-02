@@ -15,6 +15,7 @@
   <ItemGroup>
     <Compile Include="src\**\*.cs" />
     <EmbeddedResource Include="flush-*.wav;scene-*.wav" LogicalName="%(Filename)%(Extension)" />
+    <EmbeddedResource Include="brand\signature\sig-*" LogicalName="%(Filename)%(Extension)" />
     <PackageReference Include="System.Management" Version="8.0.0" />
   </ItemGroup>
 </Project>

@@ -159,6 +159,10 @@ partial class View {
         var vt = T(Tx.F("set.version", Updater.Version), 13, Muted); vt.VerticalAlignment = W.VerticalAlignment.Center; ur.Children.Add(vt);
         upd.Children.Add(ur);
 
+        var about = Card_(body, Tx.T("set.about"));
+        var made = T(Tx.F("set.made_by", Updater.Version), 13, Muted); made.Margin = new W.Thickness(0, 8, 0, 0); about.Children.Add(made);
+        about.Children.Add(Signature.Create());   // hover writes it, a click flourishes it (NJ-Kit nj-signature-kit)
+
         var reset = Btn(Tx.T("set.reset_all"), null, () => {
             if (Tx.WBox(Window, Tx.T("set.reset_q"), "NJ-Flush", W.MessageBoxButton.YesNo, W.MessageBoxImage.Question) != W.MessageBoxResult.Yes) return;
             var keep = Settings.GuardApps; Settings.Defaults(); Settings.GuardApps = keep; Panel.Applied(); Relang(); Select(4); Say(Tx.T("set.reset_done"));

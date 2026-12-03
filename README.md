@@ -4,6 +4,11 @@
 
 <p align="center"><img src="docs/hero.gif" width="420" alt="NJ-Flush clearing a clogged flush: the water rises, a plunger pushes three times, then the bowl drains"></p>
 
+<p align="center"><a href="https://nj-burrito.github.io/"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/signature/nj-signature-dark.gif">
+  <img src="docs/signature/nj-signature-light.gif" alt="Nader Alzghoul's signature" width="360">
+</picture></a></p>
+
 NJ-Flush is a free, open-source Windows tool. It frees RAM, calms busy apps on the CPU and restarts a stuck graphics driver, each with a hotkey or one click. Every flush plays a short animation with its own sound.
 
 It is one `.exe`. No admin prompt after the first run, no service, no driver, no account.
@@ -210,8 +215,3 @@ Scheduler, Python + ffmpeg for the sound mix, Pillow for the icon, plain HTML/CS
 ## Licence
 
 MIT, see [LICENSE](LICENSE). Made by Nader Alzghoul.
-
-<a href="https://nj-burrito.github.io/"><picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/signature/nj-signature-dark.gif">
-  <img src="docs/signature/nj-signature-light.gif" alt="Nader Alzghoul's signature" width="360">
-</picture></a>

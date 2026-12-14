@@ -9,6 +9,24 @@
   <img src="docs/signature/nj-signature-light.gif" alt="Nader Alzghoul's signature" width="360">
 </picture></a></p>
 
+<p align="center">
+  <a href="https://nj-burrito.github.io/NJ-Flush/"><img src="https://img.shields.io/badge/website-nj--burrito.github.io%2FNJ--Flush-22d3ee?labelColor=0a0f17" alt="website: nj-burrito.github.io/NJ-Flush"></a>
+  <a href="https://github.com/NJ-Burrito/NJ-Flush/actions/workflows/tests.yml"><img src="https://github.com/NJ-Burrito/NJ-Flush/actions/workflows/tests.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/NJ-Burrito/NJ-Flush/releases/latest"><img src="https://img.shields.io/github/v/release/NJ-Burrito/NJ-Flush?label=release&color=22d3ee&labelColor=0a0f17" alt="Latest release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-22d3ee?labelColor=0a0f17" alt="license: MIT"></a>
+</p>
+
+<details>
+<summary>🏷️ More badges</summary>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-22d3ee?labelColor=0a0f17" alt="Windows: 10 | 11">
+  <img src="https://img.shields.io/badge/flushes-RAM%20%7C%20CPU%20%7C%20GPU-22d3ee?labelColor=0a0f17" alt="flushes: RAM | CPU | GPU">
+  <a href="https://github.com/NJ-Burrito/NJ-Flush/stargazers"><img src="https://img.shields.io/github/stars/NJ-Burrito/NJ-Flush?style=social" alt="Stars"></a>
+</p>
+
+</details>
+
 NJ-Flush is a free, open-source Windows tool. It frees RAM, calms busy apps on the CPU and restarts a stuck graphics driver, each with a hotkey or one click. Every flush plays a short animation with its own sound.
 
 It is one `.exe`. No admin prompt after the first run, no service, no driver, no account.

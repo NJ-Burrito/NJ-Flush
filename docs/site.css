@@ -1,7 +1,8 @@
 /* NJ-Flush site, shared by the English page and /ar/. Dark-tech with porcelain and cyan from the app's own art.
-   Font: Thmanyah Sans when the visitor has it installed (never web-served: its licence forbids that), else the system UI face.
+   Font: NJ Sans (NJ-Font, SIL OFL), self-hosted in fonts/.
    Logical properties throughout, so the Arabic page (dir=rtl) mirrors without a second stylesheet.
    Motion: UI transitions at or under 300 ms (NJ-Kit L9), one motion at a time, all of it off under prefers-reduced-motion. */
+@font-face { font-family: "NJ Sans"; font-weight: 200 900; font-display: swap; src: url("fonts/NJSans.woff2") format("woff2"); }
 :root {
   --bg: #0a0f17; --bg-2: #0f1723; --line: #1c2735; --text: #e6edf3; --muted: #9aa8b6;
   --accent: #22d3ee; --accent-ink: #062a33; --porcelain: #f1f5f9;
@@ -15,7 +16,7 @@
 }
 * { box-sizing: border-box; margin: 0; }
 html { scroll-behavior: smooth; scroll-padding-top: 16px; }
-body { background: var(--bg); color: var(--text); font: 16px/1.6 "Thmanyah Sans", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+body { background: var(--bg); color: var(--text); font: 16px/1.6 "NJ Sans", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
 a { color: inherit; }
 code { font: 14px ui-monospace, "Cascadia Mono", Consolas, monospace; }
 img, video { max-width: 100%; }
@@ -31,7 +32,7 @@ nav { height: 68px; display: flex; align-items: center; justify-content: space-b
 .nav-links .lang { color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; }
 .nav-links .lang:hover { background: var(--bg-2); }
 
-.btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border-radius: 10px; font-weight: 600; text-decoration: none;
+.btn { display: inline-flex; align-items: center; gap: 8px; text-wrap: balance; padding: 12px 20px; border-radius: 10px; font-weight: 600; text-decoration: none;
        white-space: nowrap; transition: transform .2s var(--ease), background-color .2s; }
 .btn:active { transform: scale(.97); }
 .btn-primary { background: var(--accent); color: var(--accent-ink); }
@@ -151,7 +152,7 @@ kbd { font: 600 13px ui-monospace, "Cascadia Mono", Consolas, monospace; padding
 .taskbar .dots { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); display: flex; gap: 10px; z-index: 1; }
 .taskbar .dots i { width: 20px; height: 20px; border-radius: 6px; background: #1f2b3b; }
 .widget { position: absolute; right: 14px; bottom: 44px; width: 220px; padding: 9px 12px 10px; border-radius: 9px; background: #111827; color: #fff; font-variant-numeric: tabular-nums;
-          box-shadow: 0 6px 18px rgba(0,0,0,.4), inset 0 0 0 1px rgba(255,255,255,.07); z-index: 2; font-family: "Segoe UI", system-ui, sans-serif; }
+          box-shadow: 0 6px 18px rgba(0,0,0,.4), inset 0 0 0 1px rgba(255,255,255,.07); z-index: 2; font-family: "NJ Sans", "Segoe UI", system-ui, sans-serif; }
 .widget .wrow { display: flex; justify-content: space-between; align-items: baseline; }
 .widget b { font-size: 17px; } .widget small { font-size: 12px; opacity: .85; }
 .widget .track { height: 4px; background: #374151; border-radius: 2px; margin-top: 7px; overflow: hidden; }

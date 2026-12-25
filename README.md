@@ -223,7 +223,7 @@ build.cmd                     REM -> dist\NJ-Flush.exe (C# 5, csc.exe from the F
 own). To re-mix the RAM sounds, download Mixkit items 1830, 1871, 1872, 1889, 1311, 1317, 3000 and 1883 into `sfx/` as
 `mk-<id>_<name>.wav` and run `python make_sfx.py`.
 
-**Font:** the windows use Thmanyah Sans when it is installed on the PC (it is not bundled: its licence does not allow that); otherwise Segoe UI.
+**Font:** NJ Sans from [NJ-Font](https://nj-burrito.github.io/NJ-Font/) (SIL OFL, [licence](fonts/OFL-NJ-Font.txt)), built into the exe.
 
 ## Technologies
 
@@ -234,4 +234,4 @@ Scheduler, Python + ffmpeg for the sound mix, Pillow for the icon, plain HTML/CS
 
 MIT, see [LICENSE](LICENSE). Made by Nader Alzghoul.
 
-More by NJ-Burrito: [Open Camera](https://nj-burrito.github.io/Open-Camera/) · [NJ-Font](https://nj-burrito.github.io/NJ-Font/)
+More by NJ-Burrito: [NJ-Camera](https://nj-burrito.github.io/NJ-Camera/) · [NJ-Font](https://nj-burrito.github.io/NJ-Font/)

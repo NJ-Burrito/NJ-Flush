@@ -379,10 +379,10 @@ static partial class Overlay {
         </Canvas>
       </Viewbox>
       <Border x:Name='Pill' HorizontalAlignment='Center' Margin='0,22,0,0' Padding='16,5' CornerRadius='15' BorderThickness='1'>
-        <TextBlock x:Name='Tier' FontFamily='Thmanyah Sans, Segoe UI' FontSize='15' FontWeight='Bold'/>
+        <TextBlock x:Name='Tier' FontFamily='~FONT~' FontSize='15' FontWeight='Bold'/>
       </Border>
       <Border Background='#D90B1220' CornerRadius='14' Padding='18,6' Margin='0,10,0,0' HorizontalAlignment='Center'>
-      <TextBlock x:Name='Msg' Text='Flushing RAM...' Foreground='White' FontFamily='Thmanyah Sans, Segoe UI' FontSize='26'
+      <TextBlock x:Name='Msg' Text='Flushing RAM...' Foreground='White' FontFamily='~FONT~' FontSize='26'
                  HorizontalAlignment='Center' TextAlignment='Center' TextWrapping='Wrap' RenderTransformOrigin='0.5,0.5'>
         <TextBlock.RenderTransform><ScaleTransform x:Name='MsgScale'/></TextBlock.RenderTransform>
       </TextBlock>

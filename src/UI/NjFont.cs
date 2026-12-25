@@ -1,29 +1,26 @@
 using System;
-using System.Diagnostics;
-using System.Drawing;
-using System.Drawing.Text;
 using System.IO;
-using System.Linq;
-using System.Management;
 using System.Reflection;
-using System.Runtime.InteropServices;
-using System.Text;
-using System.Threading;
-using System.Windows.Forms;
-using W = System.Windows;
 using WM = System.Windows.Media;
-using WA = System.Windows.Media.Animation;
 
-// NJ-Font (Thmanyah Sans) when this machine has it: installed, or the NJ-Font folder on the Desktop. Never shipped inside the exe
-// (the font licence forbids redistributing the files); elsewhere Segoe UI.
+// NJ Sans (NJ-Font, SIL OFL) ships inside the exe. WPF and GDI read a font from a file, so it is written once to the app's own folder.
 static class NjFont {
-    static WM.FontFamily cached;
-    public static WM.FontFamily Wpf() {
-        if (cached != null) return cached;
-        if (WM.Fonts.SystemFontFamilies.Any(f => string.Equals(f.Source, "Thmanyah Sans", StringComparison.OrdinalIgnoreCase)))
-            return cached = new WM.FontFamily("Thmanyah Sans");
-        string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), @"Desktop\NJ-Font\thmanyah\thmanyahsans\otf\");
-        if (Directory.Exists(dir)) return cached = new WM.FontFamily(new Uri(dir), "./#Thmanyah Sans");
-        return cached = new WM.FontFamily("Segoe UI");
+    static readonly string[] Files = { "NJSans-Regular.ttf", "NJSans-SemiBold.ttf", "NJSans-Bold.ttf", "OFL-NJ-Font.txt" };
+    static string family;
+    public static string Family { get { return family ?? (family = Extract()); } }
+    public static string Xaml { get { return System.Security.SecurityElement.Escape(Family); } }
+    public static WM.FontFamily Wpf() { return new WM.FontFamily(Family); }
+    public static string Dir { get { return Path.Combine(App.Dir, "fonts", "nj-1.0"); } }
+    static string Extract() {
+        try {
+            Directory.CreateDirectory(Dir);
+            foreach (var name in Files)
+                using (var from = Assembly.GetExecutingAssembly().GetManifestResourceStream(name)) {
+                    string to = Path.Combine(Dir, name);
+                    if (File.Exists(to) && new FileInfo(to).Length == from.Length) continue;
+                    using (var file = File.Create(to)) from.CopyTo(file);
+                }
+            return new Uri(Dir + "\\").AbsoluteUri + "#NJ Sans, Segoe UI";
+        } catch (Exception) { return "Segoe UI"; }   // a locked or read-only folder must not stop the app
     }
 }

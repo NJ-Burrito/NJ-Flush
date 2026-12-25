@@ -121,7 +121,7 @@ static partial class Scenes {
             m.Lamp = ShO(8, 5, 16, 16, ShRad(0.35, 0.3, 0.0, "#FF55657A", 1.0, "#FF0B1220"));
             m.Amber = ShO(8, 5, 16, 16, ShRad(0.4, 0.35, 0.0, "#FFFFF1B0", 0.5, "#FFF59E0B", 1.0, "#FF92400E")); m.Amber.Opacity = 0;
             m.Check = ShS("M12,13.5 L15.2,16.6 L20.5,9.6", Br("#04323B"), 2.5); m.Check.Opacity = 0;
-            m.Label = new WC.TextBlock { Text = labels[i], FontSize = 14, FontWeight = W.FontWeights.Bold, Foreground = Br("#8DA0B6"), FontFamily = new WM.FontFamily("Thmanyah Sans, Segoe UI") };
+            m.Label = new WC.TextBlock { Text = labels[i], FontSize = 14, FontWeight = W.FontWeights.Bold, Foreground = Br("#8DA0B6"), FontFamily = NjFont.Wpf() };
             ShAdd(pc, m.Glow, ShO(2, 14, 84, 16, ShShadow()), ShR(0, 0, 88, 26, 13, ShLin(0, 0, 0, 1, 0.0, "#F8FAFC", 0.45, "#94A3B8", 1.0, "#475569")),
                       ShR(2.2, 2.2, 83.6, 21.6, 11, ShLin(0, 0, 0, 1, 0.0, "#0A1424", 1.0, "#1C2D45")), m.Lit, ShR(10, 3.6, 70, 2.4, 1.2, Br("#FFFFFF", 38)),
                       ShO(5.5, 2.5, 21, 21, ShLin(0, 0, 0, 1, 0.0, "#F8FAFC", 1.0, "#475569")), m.Lamp, m.Amber, ShO(11, 7, 6, 3.5, Br("#FFFFFF", 150)), m.Check);

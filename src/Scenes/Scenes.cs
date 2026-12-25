@@ -117,10 +117,10 @@ static partial class Scenes {
         <Canvas x:Name='Art'/>
       </Viewbox>
       <Border x:Name='Pill' HorizontalAlignment='Center' Margin='0,22,0,0' Padding='16,5' CornerRadius='15' BorderThickness='1' Background='#E00B1220'>
-        <TextBlock x:Name='Tier' FontFamily='Thmanyah Sans, Segoe UI' FontSize='15' FontWeight='Bold'/>
+        <TextBlock x:Name='Tier' FontFamily='~FONT~' FontSize='15' FontWeight='Bold'/>
       </Border>
       <Border Background='#D90B1220' CornerRadius='14' Padding='18,6' Margin='0,10,0,0' HorizontalAlignment='Center'>
-        <TextBlock x:Name='Msg' Foreground='White' FontFamily='Thmanyah Sans, Segoe UI' FontSize='26'
+        <TextBlock x:Name='Msg' Foreground='White' FontFamily='~FONT~' FontSize='26'
                    HorizontalAlignment='Center' TextAlignment='Center' TextWrapping='Wrap' RenderTransformOrigin='0.5,0.5'>
           <TextBlock.RenderTransform><ScaleTransform x:Name='MsgScale'/></TextBlock.RenderTransform>
         </TextBlock>
@@ -134,7 +134,7 @@ static partial class Scenes {
     // kind: cpu | gpu | all | fine. job: the flush (null in a preview). preview: "cpu-2" and the like, or null.
     public static void Run(string kind, Flush job, string preview) {
         WA.Timeline.DesiredFrameRateProperty.OverrideMetadata(typeof(WA.Timeline), new W.FrameworkPropertyMetadata { DefaultValue = Overlay.FPS });
-        var win = (W.Window)W.Markup.XamlReader.Parse(Xaml);
+        var win = (W.Window)W.Markup.XamlReader.Parse(Xaml.Replace("~FONT~", NjFont.Xaml));
         Func<string, object> n = win.FindName;
         var art = (WC.Canvas)n("Art"); var msg = (WC.TextBlock)n("Msg"); var tier = (WC.TextBlock)n("Tier"); var pill = (WC.Border)n("Pill");
         var root = (W.UIElement)n("Root"); var pop = (WM.ScaleTransform)n("Pop"); var msgScale = (WM.ScaleTransform)n("MsgScale");

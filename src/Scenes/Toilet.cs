@@ -61,7 +61,7 @@ static partial class Overlay {
 
         // 1.2.2 (super light): animations tick at FPS, not WPF's default 60
         WA.Timeline.DesiredFrameRateProperty.OverrideMetadata(typeof(WA.Timeline), new W.FrameworkPropertyMetadata { DefaultValue = FPS });
-        var win = (W.Window)W.Markup.XamlReader.Parse(Xaml);
+        var win = (W.Window)W.Markup.XamlReader.Parse(Xaml.Replace("~FONT~", NjFont.Xaml));
         Func<string, object> n = win.FindName;
         BuildSet(n);
         var root = (W.UIElement)n("Root");

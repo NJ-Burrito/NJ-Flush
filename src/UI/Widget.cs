@@ -56,7 +56,22 @@ partial class Widget : Form {
     string pctText = "", gbText = "";
     float pct, cpu, vram; bool hasGpu, hovered;
     readonly Font big, small, label;
-    string face = "Segoe UI";
+    FontFamily face = new FontFamily("Segoe UI");
+    static readonly System.Drawing.Text.PrivateFontCollection fonts = new System.Drawing.Text.PrivateFontCollection();   // must outlive every Font made from it
+    [System.Runtime.InteropServices.DllImport("gdi32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)] static extern int AddFontResourceEx(string file, uint flags, System.IntPtr reserved);
+    // GDI+ draws the widget (the private collection); the menu draws with GDI, which needs its own private registration
+    static FontFamily LoadFace() {
+        if (NjFont.Family != "Segoe UI")
+            try {
+                if (fonts.Families.Length == 0)
+                    foreach (var n in new[] { "NJSans-Regular.ttf", "NJSans-Bold.ttf" }) {
+                        string file = System.IO.Path.Combine(NjFont.Dir, n);
+                        fonts.AddFontFile(file); AddFontResourceEx(file, 0x10, System.IntPtr.Zero);   // FR_PRIVATE
+                    }
+                foreach (var f in fonts.Families) if (f.Name == "NJ Sans") return f;
+            } catch (Exception) { }
+        return new FontFamily("Segoe UI");
+    }
     ContextMenuStrip menu;
     readonly Color bg = Theme.Gdi(Theme.Bg), bgHot = Theme.Gdi(Theme.Surface), edge = Theme.Gdi(Theme.LineStrong), edgeHot = Theme.Gdi(Theme.Ident[0]);
     readonly SolidBrush fg = new SolidBrush(Theme.Gdi(Theme.Fg)), mutedB = new SolidBrush(Theme.Gdi(Theme.Muted)), track = new SolidBrush(Theme.Gdi("#223249"));
@@ -79,7 +94,7 @@ partial class Widget : Form {
         // would then recreate it, hooking the desktop event twice (the 1.3 widget crash of 2026-11-27, c0000005 in PeekMessage)
         using (var g = Graphics.FromHwnd(IntPtr.Zero)) sc = ForceScale > 0 ? ForceScale : g.DpiX / 96f;
         AutoScaleMode = AutoScaleMode.None;
-        face = FontFamily.Families.Any(f => string.Equals(f.Name, "Thmanyah Sans", StringComparison.OrdinalIgnoreCase)) ? "Thmanyah Sans" : "Segoe UI";
+        face = LoadFace();
         big = new Font(face, 13.5f, FontStyle.Bold); small = new Font(face, 9f); label = new Font(face, 8f, FontStyle.Bold);
         FormBorderStyle = FormBorderStyle.None;
         ShowInTaskbar = false;

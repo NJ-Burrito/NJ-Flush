@@ -1,7 +1,7 @@
 // NJ-Flush design system, shared by the panel (WPF) and the widget (WinForms): one palette, one type scale, one spacing scale, one set of radii.
 //   Colour   dark navy surfaces (Bg > Sidebar / Surface > Raised), 1 px hairlines, text Fg / Muted / Dim; one identity colour per resource
 //            (RAM cyan, CPU violet, GPU green, guard blue); yellow, orange and red appear only when a resource is under load.
-//   Type     Thmanyah Sans only. Caption 11, Small 12, Body 13, Strong 14, Title 16, Page 22, Display 36 (WPF px; the widget uses points).
+//   Type     NJ Sans only. Caption 11, Small 12, Body 13, Strong 14, Title 16, Page 22, Display 36 (WPF px; the widget uses points).
 //   Space    a 4 px grid: S1 4, S2 8, S3 12, S4 16, S5 24, S6 32. Radii: small 6 (chips, keys), medium 8 (buttons, fields), large 12 (cards).
 using System;
 using System.Linq;

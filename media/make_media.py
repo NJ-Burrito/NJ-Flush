@@ -4,9 +4,7 @@ Run:  uv run --with pillow --with playwright python media/make_media.py [--reren
 Stages: frames hero clips stills banner logos   (default: all)
 
 Frames come from the product's own off-screen renderer (dist\\NJ-Flush.exe /render, 15 fps), never a screen
-recording. Work files go to NJFLUSH_MEDIA_WORK (default: media-work/ beside the repo). The Thmanyah font files
-are read from NJ_FONTS (a folder you are licensed to use) for the HTML templates only; no font file is copied into
-the repo.
+recording. Work files go to NJFLUSH_MEDIA_WORK (default: media-work/ beside the repo). The HTML templates use NJ Sans from docs/fonts.
 """
 import os, subprocess, sys, shutil
 from pathlib import Path
@@ -18,7 +16,7 @@ DOCS = ROOT / "docs"
 TPL = ROOT / "media"
 WORK = Path(os.environ.get("NJFLUSH_MEDIA_WORK") or (ROOT.parent / "media-work"))
 FR = WORK / "fr"
-FONTS = Path(os.environ.get("NJ_FONTS") or (ROOT / "fonts-not-in-repo"))   # set NJ_FONTS to your licensed Thmanyah folder
+FONTS = DOCS / "fonts"   # NJ Sans, the same file the site serves
 EXE = ROOT / "dist" / "NJ-Flush.exe"
 FPS = 15
 

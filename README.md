@@ -233,3 +233,5 @@ Scheduler, Python + ffmpeg for the sound mix, Pillow for the icon, plain HTML/CS
 ## Licence
 
 MIT, see [LICENSE](LICENSE). Made by Nader Alzghoul.
+
+More by NJ-Burrito: [Open Camera](https://nj-burrito.github.io/Open-Camera/) · [NJ-Font](https://nj-burrito.github.io/NJ-Font/)

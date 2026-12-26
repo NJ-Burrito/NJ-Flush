@@ -203,9 +203,9 @@ def encode(src, dst_base, w, crf_h264=23, crf_vp9=34, gif=False, gif_w=None, gif
 def make_gif(src, dst, w, colors=128, dither="bayer:bayer_scale=4"):
     pal = WORK / "pal.png"
     sh("ffmpeg", "-v", "error", "-y", "-framerate", FPS, "-i", str(src / "f%04d.png"),
-       "-vf", f"fps=12.5,scale={w}:{w}:flags=lanczos,palettegen=max_colors={colors}:stats_mode=diff", str(pal))
+       "-vf", f"fps=8,scale={w}:{w}:flags=lanczos,palettegen=max_colors={colors}:stats_mode=diff", str(pal))
     sh("ffmpeg", "-v", "error", "-y", "-framerate", FPS, "-i", str(src / "f%04d.png"), "-i", str(pal), "-lavfi",
-       f"fps=12.5,scale={w}:{w}:flags=lanczos[x];[x][1:v]paletteuse=dither={dither}:diff_mode=rectangle", "-loop", "0", str(dst))
+       f"fps=8,scale={w}:{w}:flags=lanczos[x];[x][1:v]paletteuse=dither={dither}:diff_mode=rectangle", "-loop", "0", str(dst))
 
 
 def stage_hero(s):
@@ -214,7 +214,7 @@ def stage_hero(s):
     n = hero_frames(ov, hd)
     log("hero frames", n, f"{n / FPS:.1f}s")
     encode(hd, DOCS / "hero", 720)
-    make_gif(hd, DOCS / "hero.gif", 480, 128, "bayer:bayer_scale=5")
+    make_gif(hd, DOCS / "hero.gif", 420, 128, "bayer:bayer_scale=5")
     # poster and still: the best single frames
     k = TITLE_N + 3 * SHOT_N + 12  # flood with the shower running
     Image.open(hd / f"f{k:04d}.png").save(DOCS / "hero-poster.jpg", quality=88, optimize=True)

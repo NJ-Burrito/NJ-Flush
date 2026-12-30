@@ -78,7 +78,7 @@ memory already, and throwing it away makes the next minutes slower.
 
 ## The panel
 
-Double-click `NJ-Flush.exe` or the widget, press **Ctrl+Alt+P**, or left-click the tray icon. The panel works like Task Manager: a tile each for RAM, CPU, GPU and the efficiency guard, with a 60-second graph, the top apps (End, and Calm or Restore for CPU) and that page's flush button, which counts down its wait. **Flush all** sits at the bottom.
+Double-click `NJ-Flush.exe` or the widget, press **Ctrl+Alt+P**, or left-click the tray icon. The panel works like Task Manager: a tile each for RAM, CPU, GPU, the efficiency guard and Ultra Saver, with a 60-second graph, the top apps (End, and Calm or Restore for CPU) and that page's flush button, which counts down its wait. **Flush all** sits at the bottom.
 
 <p align="center"><img src="docs/shots/panel-ram.png" width="440" alt="The panel on the RAM page: a live value, a 60-second graph, the top apps and a Flush RAM button"> <img src="docs/shots/panel-cpu.png" width="440" alt="The panel on the CPU page, listing the apps that kept a core busy, with Calm buttons"></p>
 <p align="center"><img src="docs/shots/panel-gpu.png" width="440" alt="The panel on the GPU page: VRAM in use, the adapter and the apps using it"> <img src="docs/shots/panel-guard.png" width="440" alt="The Efficiency guard page: apps Windows has throttled, with a Keep out button for each"></p>
@@ -91,10 +91,16 @@ The browsers are on the list by default. The guard page shows what Windows has t
 
 ### Ultra Saver
 
-Off by default. Turn it on in Settings, then use Energy saver in Windows as usual. When Energy saver goes on, NJ-Flush switches to its
-own **Ultra Saver** power plan: a CPU limit you choose, no turbo, passive cooling, and the saving settings for the screen, disk, Wi-Fi,
-USB and graphics. When Energy saver goes off, the plan you had before comes back. It waits for Windows to report the change, so it
-costs no CPU, and it needs no admin rights. The widget must be running. Quitting NJ-Flush or switching the setting off restores your plan.
+Press **Save power now** on the Ultra Saver page, in the right-click menu or with **Ctrl+Alt+U**. NJ-Flush switches to its own power
+plan: a CPU limit you choose, no turbo, passive cooling, and the saving settings for the screen, disk, Wi-Fi, USB and graphics.
+Press again and the plan you had before comes back. The widget has a pink border while it is on.
+
+It can also turn on and off by itself with Energy saver in Windows (a switch on the same page, off by default). The button always wins:
+if you go back to full power while Energy saver is on, NJ-Flush follows Energy saver again from the next time.
+
+No admin rights. The widget must be running. Quitting NJ-Flush or signing out restores your plan.
+
+<p align="center"><img src="docs/shots/panel-saver.png" width="440" alt="The Ultra Saver page while it is on: a Back to full power button, the CPU limit and the automatic switch"></p>
 
 ### Widget and tray icon
 
@@ -126,6 +132,7 @@ The panel, the widget and the overlays have an Arabic version with right-to-left
 | Open the panel | double-click `NJ-Flush.exe` or the widget, left-click the hidden icon, or press **Ctrl+Alt+P**; if it is open, it comes forward and refreshes |
 | Flush all | **Flush all** in the panel, or **Ctrl+Alt+F** |
 | Flush one | the button on its page in the panel, its shortcut, or right-click > **Flush one** |
+| Save power | **Save power now** on the Ultra Saver page, right-click > **Ultra Saver**, or **Ctrl+Alt+U** |
 | Deep flush | the panel's RAM page: the 1.2 flush (empties every working set, writes changed pages to disk, purges the whole cache); use it rarely |
 | Watch an animation without flushing | right-click > **Preview animations**, or Settings > Preview |
 | Update | right-click > **Check for updates...**, or Settings > Updates. A newer GitHub release is downloaded, checked against its SHA-256 and swapped in; the widget restarts by itself. |
@@ -134,7 +141,7 @@ The panel, the widget and the overlays have an Arabic version with right-to-left
 ### Command-line switches
 
 ```
-NJ-Flush.exe /panel [ram|cpu|gpu|guard]   open the panel on a page
+NJ-Flush.exe /panel [ram|cpu|gpu|guard|saver]   open the panel on a page
 NJ-Flush.exe /settings                    open the Settings page
 NJ-Flush.exe /preview clogged             play an animation without flushing (also cpu-meltdown, gpu-2, all)
 NJ-Flush.exe /render <variant> <folder>   render one animation off screen to frames and a contact sheet
@@ -164,8 +171,8 @@ The panel's Settings page (right-click > **Settings...**, or `NJ-Flush.exe /sett
 | Flush all also calms busy apps | on | the CPU flush, as part of Flush all |
 | Keep browsers out of efficiency mode | on | the efficiency guard; the apps are chosen on the panel's guard page |
 | Pause while on battery | on | efficiency mode saves battery, so the guard rests then |
-| Ultra Saver | off | while Windows Energy saver is on, uses the Ultra Saver power plan |
-| CPU limit while saving | 50% | 20 to 100%; lower saves more, and at 30% a busy PC becomes very slow |
+| Also turn on by itself with Windows Energy saver | off | on the Ultra Saver page: follows Energy saver on and off |
+| CPU limit while saving | 50% | on the Ultra Saver page: 20 to 100%; lower saves more, and at 30% a busy PC becomes very slow |
 | Show CPU and VRAM under the RAM bar | on | the widget's two thin bars |
 | Brightness when idle | 40% | how visible the widget is when the mouse is not on it |
 | Start the widget with Windows | off | starts the widget when you sign in |

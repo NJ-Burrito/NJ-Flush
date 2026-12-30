@@ -13,7 +13,7 @@ partial class View {
     static WM.SolidColorBrush B(string hex) { return Theme.Brush(hex); }
     static WM.Color Col(string hex) { return Theme.Col(hex); }
     static readonly WM.Brush Bg = B(Theme.Bg), Card = B(Theme.Surface), Fg = B(Theme.Fg), Muted = B(Theme.Muted), Line = B(Theme.Line), Ink = B(Theme.Ink), Amber = B(Theme.Warn);
-    static readonly string[] Pages = { "ram", "cpu", "gpu", "guard", "settings" };
+    public static readonly string[] Pages = { "ram", "cpu", "gpu", "guard", "saver", "settings" };
     static readonly string[] IdentHex = Theme.Ident;
     static readonly WM.Brush[] Ident = IdentHex.Select(B).ToArray();
     static WM.Brush Scale(double pct) { string h = Theme.Load(pct); return h == null ? null : B(h); }
@@ -26,7 +26,7 @@ partial class View {
     WC.ScrollViewer scroll;
     WC.TextBlock status, lastLine;
     WC.Border allKey;
-    Tile[] tiles = new Tile[5];
+    Tile[] tiles = new Tile[Pages.Length];
     static string Title(int i) { return Tx.T("title." + Pages[i]); }
     int current = -1;
     Action tickPage;
@@ -55,7 +55,9 @@ partial class View {
     }
     static WC.CheckBox Toggle(string text, bool value, Action<bool> set, WM.Brush on = null) {
         var c = new WC.CheckBox { Content = text, IsChecked = value, Style = (W.Style)Styles["Toggle"], Tag = on ?? Ident[0] };
-        c.Click += delegate { set(c.IsChecked == true); Panel.Applied(); };
+        // Checked, not Click: a screen reader switches it without a click
+        W.RoutedEventHandler changed = delegate { set(c.IsChecked == true); Panel.Applied(); };
+        c.Checked += changed; c.Unchecked += changed;
         return c;
     }
     // a rounded surface that clips its children to the corners (list rows, cards)
@@ -67,7 +69,7 @@ partial class View {
 
     public View() {
         Window = new W.Window {
-            Title = "NJ-Flush", Width = 1000, Height = 740, MinWidth = 980, MinHeight = 560, Background = Bg, Foreground = Fg, FontFamily = NjFont.Wpf(), FontSize = Theme.Strong,
+            Title = "NJ-Flush", Width = 1000, Height = 740, MinWidth = 980, MinHeight = 640, Background = Bg, Foreground = Fg, FontFamily = NjFont.Wpf(), FontSize = Theme.Strong,
             WindowStartupLocation = W.WindowStartupLocation.CenterScreen, FlowDirection = Tx.Flow
         };
         Window.Resources.MergedDictionaries.Add(Styles);
@@ -82,7 +84,7 @@ partial class View {
             if (recording) return;
             if (e.Key == W.Input.Key.Escape) Window.Close();
             else if (W.Input.Keyboard.Modifiers == W.Input.ModifierKeys.None && !(W.Input.Keyboard.FocusedElement is WC.TextBox) &&
-                     e.Key >= W.Input.Key.D1 && e.Key <= W.Input.Key.D5) Select(e.Key - W.Input.Key.D1);   // 1-5: pages
+                     e.Key >= W.Input.Key.D1 && e.Key <= W.Input.Key.D6) Select(e.Key - W.Input.Key.D1);   // 1-6: pages
         };
 
         BuildChrome();
@@ -95,7 +97,7 @@ partial class View {
 
     // the frame: bottom bar, tile column and the page area; built again when the language changes
     void BuildChrome() {
-        page = new WC.ContentControl(); tiles = new Tile[5];
+        page = new WC.ContentControl(); tiles = new Tile[Pages.Length];
         var root = new WC.DockPanel { Background = Bg };
         // bottom bar: what just happened on the left; Flush all, the largest target, on the right
         var bar = new WC.DockPanel();
@@ -110,7 +112,7 @@ partial class View {
         status = T("", Theme.Strong, Fg, true); lastLine = T("", Theme.Small, Muted);
         left.Children.Add(status); left.Children.Add(lastLine); bar.Children.Add(left);
 
-        // left: the name, four tiles, then Settings at the foot
+        // left: the name, five tiles, then Settings at the foot
         var nav = new WC.DockPanel { Width = Theme.NavW };
         var navBorder = new WC.Border { Background = B(Theme.Sidebar), BorderBrush = Line, BorderThickness = new W.Thickness(0, 0, 1, 0), Padding = new W.Thickness(Theme.S4), Child = nav };
         WC.DockPanel.SetDock(navBorder, WC.Dock.Left); root.Children.Add(navBorder);
@@ -118,9 +120,9 @@ partial class View {
         brand.Inlines.Add(new System.Windows.Documents.Run("NJ-Flush") { FontSize = Theme.Title, FontWeight = W.FontWeights.Bold, Foreground = Fg });
         brand.Inlines.Add(new System.Windows.Documents.Run("  " + Updater.Version) { FontSize = Theme.Small, Foreground = B(Theme.Dim) });
         WC.DockPanel.SetDock(brand, WC.Dock.Top); nav.Children.Add(brand);
-        var set = MakeTile(4); WC.DockPanel.SetDock(set, WC.Dock.Bottom); nav.Children.Add(set);
+        var set = MakeTile(5); WC.DockPanel.SetDock(set, WC.Dock.Bottom); nav.Children.Add(set);
         var top = new WC.StackPanel(); nav.Children.Add(top);
-        for (int i = 0; i < 4; i++) top.Children.Add(MakeTile(i));
+        for (int i = 0; i < 5; i++) top.Children.Add(MakeTile(i));
 
         scroll = new WC.ScrollViewer { VerticalScrollBarVisibility = WC.ScrollBarVisibility.Auto, Content = page, Padding = new W.Thickness(Theme.S6, Theme.S5, Theme.S5, Theme.S5) };
         root.Children.Add(scroll);
@@ -196,7 +198,7 @@ partial class View {
         status.Text = "";
         var body = new WC.StackPanel { Width = Theme.Content, HorizontalAlignment = W.HorizontalAlignment.Left };
         hoverGuard = null; tickPage = null;
-        if (i == 0) RamPage(body); else if (i == 1) CpuPage(body); else if (i == 2) GpuPage(body); else if (i == 3) GuardPage(body); else SettingsPage(body);
+        if (i == 0) RamPage(body); else if (i == 1) CpuPage(body); else if (i == 2) GpuPage(body); else if (i == 3) GuardPage(body); else if (i == 4) SaverPage(body); else SettingsPage(body);
         page.Content = body;
         scroll.ScrollToTop();
         // the page enters: 200 ms fade and a 10 px rise, eased out (L6, L9)
@@ -225,7 +227,9 @@ partial class View {
         else { tiles[2].Value.Text = ""; tiles[2].Sub.Text = Tx.T("tile.gpu_wait"); }
         tiles[3].Value.Text = Tx.T(Settings.Guard ? (Guard.Paused ? "tile.guard_paused" : "tile.guard_on") : "tile.guard_off");
         tiles[3].Sub.Text = Settings.Guard ? Tx.F("tile.guard_apps", Settings.GuardApps.Count) : Tx.T("tile.guard_slow");
-        tiles[4].Sub.Text = Tx.T("tile.settings_sub"); tiles[4].Value.Text = "";
+        tiles[4].Value.Text = Tx.T(Saver.Active ? "tile.saver_on" : "tile.saver_off"); tiles[4].Value.Foreground = Saver.Active ? Ident[4] : Muted;
+        tiles[4].Sub.Text = Saver.Active ? Tx.F("tile.saver_cap", Settings.SaverCap) : Tx.T(Settings.Saver ? "tile.saver_auto" : "tile.saver_full");
+        tiles[5].Sub.Text = Tx.T("tile.settings_sub"); tiles[5].Value.Text = "";
         for (int k = 0; k < 3; k++) { var s = Scale(k == 0 ? ram : k == 1 ? cpu : vram); tiles[k].Value.Foreground = s ?? Ident[k]; }
         lastLine.Text = Tx.F("last.line", Settings.Last());
         string k0 = Settings.Hotkey ? Settings.Keys_[0] : "";

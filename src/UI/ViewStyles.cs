@@ -11,7 +11,10 @@ using WA = System.Windows.Media.Animation;
 using WS = System.Windows.Shapes;
 
 partial class View {
-    static readonly W.ResourceDictionary Styles = (W.ResourceDictionary)W.Markup.XamlReader.Parse(@"
+    // one set per thread: every opening of the panel has its own thread, and a style belongs to the thread that made it
+    [ThreadStatic] static W.ResourceDictionary styles;
+    static W.ResourceDictionary Styles { get { return styles ?? (styles = LoadStyles()); } }
+    static W.ResourceDictionary LoadStyles() { return (W.ResourceDictionary)W.Markup.XamlReader.Parse(@"
 <ResourceDictionary xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml'>
   <Style x:Key='Btn' TargetType='{x:Type Button}'>
     <Setter Property='Cursor' Value='Hand'/><Setter Property='FocusVisualStyle' Value='{x:Null}'/>
@@ -132,5 +135,5 @@ partial class View {
   </Style>
 </ResourceDictionary>"
         .Replace("~RMD~", "8").Replace("~FG~", Theme.Fg).Replace("~INK~", Theme.Ink).Replace("~RAISED~", Theme.Raised).Replace("~LINE2~", Theme.LineStrong)
-        .Replace("~LINE~", Theme.Line).Replace("~SURFACE~", Theme.Surface).Replace("~GUARD~", Theme.Ident[3]).Replace("~RAM~", Theme.Ident[0]));
+        .Replace("~LINE~", Theme.Line).Replace("~SURFACE~", Theme.Surface).Replace("~GUARD~", Theme.Ident[3]).Replace("~RAM~", Theme.Ident[0])); }
 }

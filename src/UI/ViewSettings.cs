@@ -53,7 +53,7 @@ partial class View {
 
     void SettingsPage(WC.StackPanel body) {
         WC.TextBlock sub;
-        Header(body, 4, Tx.T("set.sub"), out sub);
+        Header(body, 5, Tx.T("set.sub"), out sub);
 
         // the language: first on the page; the page and the frame are rebuilt in the new language at once, the widget follows
         var lang = Card_(body, Tx.T("lang.label"), Tx.T("lang.note"));
@@ -105,13 +105,6 @@ partial class View {
         all.Children.Add(Toggle(Tx.T("set.gpu_reset"), Settings.GpuReset, x => Settings.GpuReset = x));
         all.Children.Add(Note(Tx.T("set.gpu_note")));
         all.Children.Add(Toggle(Tx.T("set.calm"), Settings.CalmCpu, x => Settings.CalmCpu = x));
-
-        var sav = Card_(body, Tx.T("saver.title"));
-        var son = Toggle(Tx.T("saver.set"), Settings.Saver, x => Settings.Saver = x); sav.Children.Add(son);
-        sav.Children.Add(Note(Tx.T("saver.note")));
-        var cap = SliderRow(Tx.T("saver.cap"), 20, 100, Settings.SaverCap, 5, Tx.T("fmt.pct"), x => Settings.SaverCap = x); sav.Children.Add(cap);
-        sav.Children.Add(Note(Tx.T("saver.cap_note")));
-        son.Click += delegate { cap.IsEnabled = Settings.Saver; }; cap.IsEnabled = Settings.Saver;
 
         var wid = Card_(body, Tx.T("set.widget"));
         wid.Children.Add(Toggle(Tx.T("set.bars"), Settings.WidgetBars, x => Settings.WidgetBars = x));
@@ -172,7 +165,7 @@ partial class View {
 
         var reset = Btn(Tx.T("set.reset_all"), null, () => {
             if (Tx.WBox(Window, Tx.T("set.reset_q"), "NJ-Flush", W.MessageBoxButton.YesNo, W.MessageBoxImage.Question) != W.MessageBoxResult.Yes) return;
-            var keep = Settings.GuardApps; Settings.Defaults(); Settings.GuardApps = keep; Panel.Applied(); Relang(); Select(4); Say(Tx.T("set.reset_done"));
+            var keep = Settings.GuardApps; Settings.Defaults(); Settings.GuardApps = keep; Panel.Applied(); Relang(); Select(5); Say(Tx.T("set.reset_done"));
         }, false);
         reset.HorizontalAlignment = W.HorizontalAlignment.Left; reset.Margin = new W.Thickness(0, 24, 0, 8);
         body.Children.Add(reset);

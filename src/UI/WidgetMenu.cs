@@ -32,6 +32,8 @@ partial class Widget {
         var guard = new ToolStripMenuItem(Tx.T("menu.guard")) { Checked = Settings.Guard };
         guard.Click += delegate { Settings.Guard = !Settings.Guard; Settings.Save(); guard.Checked = Settings.Guard; };
         menu.Items.Add(guard);
+        var saver = new ToolStripMenuItem(Tx.T("saver.title")); saver.Click += delegate { ToggleSaver(); };
+        menu.Items.Add(saver);
         // previews grouped by flush, each with its variants (Nader, round 2)
         var preview = new ToolStripMenuItem(Tx.T("menu.preview"));
         foreach (var grp in new[] {
@@ -57,6 +59,7 @@ partial class Widget {
             allItem.ShortcutKeyDisplayString = Settings.Hotkey ? Settings.Keys_[0] : "";
             for (int i = 0; i < 3; i++) oneItems[i].ShortcutKeyDisplayString = Settings.Hotkey ? Settings.Keys_[i + 1] : "";
             guard.Checked = Settings.Guard;
+            saver.Checked = Saver.Active; saver.ShortcutKeyDisplayString = Settings.Hotkey ? Settings.Keys_[5] : "";
         };
         return menu;
     }

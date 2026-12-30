@@ -402,9 +402,22 @@ public class UltraSaver {
         Assert.Equal(Guid.Empty, Saver.Target(false, Bal, Guid.Empty, Guid.Empty));   // never used: nothing is touched
     }
     [Fact] public void Reads_its_file_and_survives_a_broken_one() {
-        Guid u, r;
-        Saver.Parse(Ultra + "|" + Bal, out u, out r); Assert.Equal(Ultra, u); Assert.Equal(Bal, r);
-        foreach (var bad in new[] { null, "", "x|y", "|" }) { Saver.Parse(bad, out u, out r); Assert.Equal(Guid.Empty, u); Assert.Equal(Guid.Empty, r); }
+        Guid u, r; int m;
+        Saver.Parse(Ultra + "|" + Bal, out u, out r, out m); Assert.Equal(Ultra, u); Assert.Equal(Bal, r); Assert.Equal(0, m);   // the 1.4 file
+        Saver.Parse(Ultra + "|" + Bal + "|-1", out u, out r, out m); Assert.Equal(-1, m); Saver.Parse(Ultra + "|" + Bal + "|1", out u, out r, out m); Assert.Equal(1, m);
+        foreach (var bad in new[] { null, "", "x|y", "|" }) { Saver.Parse(bad, out u, out r, out m); Assert.Equal(0, m); Assert.Equal(Guid.Empty, u); Assert.Equal(Guid.Empty, r); }
+    }
+    [Fact] public void The_button_wins_until_Energy_saver_agrees_with_it() {
+        int m = Saver.NextManual(0, 1, false); Assert.Equal(1, m); Assert.True(Saver.Want(m, false));      // pressed on: on without Energy saver
+        Assert.Equal(1, Saver.NextManual(m, 0, false));                                                    // and it stays on
+        Assert.Equal(0, Saver.NextManual(m, -1, false)); Assert.False(Saver.Want(0, false));               // pressed off
+        m = Saver.NextManual(0, -1, true); Assert.Equal(-1, m); Assert.False(Saver.Want(m, true));         // pressed off while Energy saver is on
+        m = Saver.NextManual(m, 0, false); Assert.Equal(0, m); Assert.True(Saver.Want(m, true));           // Energy saver went off: followed again
+        Assert.Equal(0, Saver.NextManual(-1, 1, true)); Assert.Equal(0, Saver.NextManual(1, 0, true));
+    }
+    [Fact] public void Every_page_and_action_has_its_colour_and_text() {
+        Assert.Equal(6, Theme.Ident.Length); Assert.Equal(Settings.Actions.Length, Settings.DefaultKeys.Length); Assert.Equal("saver", Settings.Actions[5]);
+        foreach (var k in new[] { "turbo", "fan", "screen", "disk", "links" }) { Assert.NotEqual("saver.does_" + k, Tx.T("saver.does_" + k)); Assert.NotEqual("saver.does_" + k + "_d", Tx.T("saver.does_" + k + "_d")); }
     }
     [Fact] public void Is_off_by_default_and_the_limit_has_a_floor() {
         Settings.Defaults(); Assert.False(Settings.Saver); Assert.Equal(50, Settings.SaverCap);
@@ -412,4 +425,16 @@ public class UltraSaver {
         Settings.Parse(new[] { "savercap=5" }); Assert.Equal(30, Settings.SaverCap);
         Settings.Defaults();
     }
+}
+
+// 1.5: each opening of the panel runs on its own thread; styles made on an earlier one crashed it (InvalidOperationException, 2026-12-30)
+public class PanelThreads {
+    static Exception Open(string[] pages) {
+        Exception err = null;
+        var t = new System.Threading.Thread(() => {
+            try { View.Still = true; var v = new View(); foreach (var p in pages) v.Go(p); v.Window.Close(); } catch (Exception e) { err = e; }
+        });
+        t.SetApartmentState(System.Threading.ApartmentState.STA); t.Start(); t.Join(); return err;
+    }
+    [Fact] public void Opens_again_on_another_thread_with_every_page() { Assert.Null(Open(new[] { "ram" })); Assert.Null(Open(View.Pages)); }
 }

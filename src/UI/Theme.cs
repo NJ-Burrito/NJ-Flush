@@ -1,6 +1,6 @@
 // NJ-Flush design system, shared by the panel (WPF) and the widget (WinForms): one palette, one type scale, one spacing scale, one set of radii.
 //   Colour   dark navy surfaces (Bg > Sidebar / Surface > Raised), 1 px hairlines, text Fg / Muted / Dim; one identity colour per resource
-//            (RAM cyan, CPU violet, GPU green, guard blue); yellow, orange and red appear only when a resource is under load.
+//            (RAM cyan, CPU violet, GPU green, guard blue, Ultra Saver pink); yellow, orange and red appear only when a resource is under load.
 //   Type     NJ Sans only. Caption 11, Small 12, Body 13, Strong 14, Title 16, Page 22, Display 36 (WPF px; the widget uses points).
 //   Space    a 4 px grid: S1 4, S2 8, S3 12, S4 16, S5 24, S6 32. Radii: small 6 (chips, keys), medium 8 (buttons, fields), large 12 (cards).
 using System;
@@ -13,8 +13,8 @@ static class Theme {
     public const string Bg = "#0F1723", Sidebar = "#0B121C", Surface = "#141F2E", Raised = "#1B2A3E", Tile = "#121B29", Line = "#223147", LineStrong = "#33465F";
     // text
     public const string Fg = "#E6EDF3", Muted = "#9AA8B6", Dim = "#7D8DA0", Ink = "#062A33";
-    // identity: RAM, CPU, GPU, guard, settings (neutral)
-    public static readonly string[] Ident = { "#22D3EE", "#A78BFA", "#4ADE80", "#60A5FA", "#9AA8B6" };
+    // identity: RAM, CPU, GPU, guard, Ultra Saver, settings (neutral)
+    public static readonly string[] Ident = { "#22D3EE", "#A78BFA", "#4ADE80", "#60A5FA", "#F9A8D4", "#9AA8B6" };
     // pressure: only for load
     public const string Warn = "#FACC15", Hot = "#FB923C", Crit = "#F87171";
     // type scale (px)

@@ -8,7 +8,7 @@
 //                          double-click = the panel, Ctrl+Alt+F = flush all; right-click = flushes, previews, settings, quit.
 //   /uninstall          -> (elevated) removes the task and the Ultra Saver plan.
 //   /settings           -> the settings window on its own.   /update -> install the latest release quietly.
-//   /panel (or /breakdown) -> the panel on its own: RAM, CPU, GPU and the efficiency guard, with a flush button each.
+//   /panel (or /breakdown) -> the panel on its own: RAM, CPU, GPU, the efficiency guard and Ultra Saver.
 // 1.3 (Nader 2026-11-27): four flushes, RAM (toilet), CPU (exhaust fan), GPU (mirror), All (bubble bath); the widget opens the panel;
 //   every action has a shortcut you can change; the efficiency guard keeps browsers out of Windows' efficiency mode. design/1.3-ux.md
 // Language: settings.ini language=auto|en|ar (Strings.cs); NJFLUSH_LANG overrides it for off-screen renders.
@@ -66,8 +66,8 @@ static class App {
             return 0;
         }
         if (mode == "/render-ui" && args.Length > 2) { UiRender.Run(args[1].ToLowerInvariant(), args[2]); return 0; }  // panel pages / widget, off screen
-        if (mode == "/panel" || mode == "/breakdown") { Panel.StartPage = args.Length > 1 ? args[1].ToLowerInvariant() : null; Live.Start(); Panel.Run(); return 0; }
-        if (mode == "/settings") { Panel.StartPage = "settings"; Live.Start(); Panel.Run(); return 0; }  // the panel's Settings page, standalone
+        if (mode == "/panel" || mode == "/breakdown") { OpenPanel(args.Length > 1 ? args[1].ToLowerInvariant() : null); return 0; }
+        if (mode == "/settings") { OpenPanel("settings"); return 0; }
         if (mode == "/update") {  // quiet update: 0 updated, 1 already latest, 2 GitHub unreachable, 3 refused (checksum / file)
             var u = Updater.Check(); if (u.Error != null) return 2; if (!u.Newer) return 1; return Updater.Apply(u) == null ? 0 : 3;
         }
@@ -97,16 +97,24 @@ static class App {
                 return 1;
             }
         }
-        AskPanel();
-        if (!WidgetRunning()) { Process.Start(new ProcessStartInfo(Exe, "/widget") { UseShellExecute = false }); return 0; }
-        // a widget runs: it takes the request within a second. An older widget does not know it: after 2.5 s open the panel here.
-        for (int i = 0; i < 25 && File.Exists(PanelRequest); i++) Thread.Sleep(100);
-        if (File.Exists(PanelRequest)) { try { File.Delete(PanelRequest); } catch (Exception) { } Live.Start(); Panel.Run(); }
+        if (!WidgetRunning()) { AskPanel(null); Process.Start(new ProcessStartInfo(Exe, "/widget") { UseShellExecute = false }); return 0; }
+        OpenPanel(null);
         return 0;
     }
 
+    // the running widget opens the panel (its panel can also switch Ultra Saver); with no widget, or an old one that does not answer in 2.5 s, open it here
+    static void OpenPanel(string page) {
+        if (WidgetRunning()) {
+            AskPanel(page);
+            for (int i = 0; i < 25 && File.Exists(PanelRequest); i++) Thread.Sleep(100);
+            if (!File.Exists(PanelRequest)) return;
+            try { File.Delete(PanelRequest); } catch (IOException) { /* a stale request is harmless: the widget ignores one older than 30 s */ }
+        }
+        Panel.StartPage = page; Live.Start(); Panel.Run();
+    }
+
     public static readonly string PanelRequest = Path.Combine(Dir, "open.req");
-    static void AskPanel() { try { Directory.CreateDirectory(Dir); File.WriteAllText(PanelRequest, DateTime.Now.Ticks.ToString()); } catch (Exception) { } }
+    static void AskPanel(string page) { try { Directory.CreateDirectory(Dir); File.WriteAllText(PanelRequest, page ?? ""); } catch (Exception) { /* no request file: OpenPanel then opens the panel itself */ } }
     // the widget holds the "NJ-Flush-Widget" mutex; an elevated widget's mutex cannot be opened for writing from here, which also means it exists
     static bool WidgetRunning() {
         try { Mutex m; if (Mutex.TryOpenExisting("NJ-Flush-Widget", out m)) { m.Dispose(); return true; } return false; }

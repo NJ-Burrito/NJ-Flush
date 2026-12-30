@@ -29,8 +29,8 @@ static class Settings {
     public static bool Saver = false; public static int SaverCap = 50;   // 1.4: the Ultra Saver plan follows Energy saver; its CPU limit in %
     public static System.Collections.Generic.List<string> GuardApps = new System.Collections.Generic.List<string>(global::Guard.Browsers);
     // shortcuts, one per action (empty = none); Hotkey above switches them all off
-    public static readonly string[] Actions = { "all", "ram", "cpu", "gpu", "panel" };
-    public static readonly string[] DefaultKeys = { "Ctrl+Alt+F", "Ctrl+Alt+R", "Ctrl+Alt+C", "Ctrl+Alt+G", "Ctrl+Alt+P" };
+    public static readonly string[] Actions = { "all", "ram", "cpu", "gpu", "panel", "saver" };
+    public static readonly string[] DefaultKeys = { "Ctrl+Alt+F", "Ctrl+Alt+R", "Ctrl+Alt+C", "Ctrl+Alt+G", "Ctrl+Alt+P", "Ctrl+Alt+U" };
     public static string[] Keys_ = (string[])DefaultKeys.Clone();
 
     public static void Defaults() {
@@ -43,6 +43,7 @@ static class Settings {
     const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
 
     public static void Load() {
+        if (Live.Demo) return;   // public pictures show the defaults, not the settings of the PC that draws them
         try {
             var lines = File.ReadAllLines(File_);
             Parse(lines);

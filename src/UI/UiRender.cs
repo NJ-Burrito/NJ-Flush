@@ -1,6 +1,6 @@
 // NJ-Flush 1.3: off-screen renders of the panel and the widget, for design checks (NJ-Kit nj-art-crew): nothing shows on the
 // screen, nothing is flushed, no tray icon or shortcut is registered.
-//   NJ-Flush.exe /render-ui panel-ram|panel-cpu|panel-gpu|panel-guard|panel-settings <dir>  -> <what>.png (the whole panel, live data)
+//   NJ-Flush.exe /render-ui panel-ram|panel-cpu|panel-gpu|panel-guard|panel-saver|panel-saver-on|panel-settings <dir>  -> <what>.png (the whole panel, live data)
 //   NJ-Flush.exe /render-ui widget <dir>  -> widget.png, widget-hover.png, widget-2x.png (normal, hovered, and at 200% for detail)
 using System;
 using System.Drawing;
@@ -15,7 +15,8 @@ static class UiRender {
         if (what == "widget") { RenderWidget(dir); return; }
         if (!what.StartsWith("panel")) return;
         View.Still = true;   // no entrance animation: the picture is the finished page
-        Panel.StartPage = what.Length > 6 ? what.Substring(6) : "ram";
+        if (what.EndsWith("-on")) Saver.Active = Settings.Saver = true;   // the picture of the page while it is on; no plan is touched
+        Panel.StartPage = what.Length > 6 ? what.Substring(6).Replace("-on", "") : "ram";
         Live.WantDetail = true; Live.Start();
         var view = new View(); var win = view.Window;
         win.WindowStartupLocation = W.WindowStartupLocation.Manual; win.Left = -32000; win.Top = 0; win.ShowActivated = false; win.ShowInTaskbar = false;
@@ -55,6 +56,7 @@ static class UiRender {
         w.SetHover(false); w.Refresh(); save(w, "widget.png");
         using (var b = grab(w)) using (var big = new Bitmap(b, w.Width * 2, w.Height * 2)) big.Save(Path.Combine(dir, "widget-2x.png"), System.Drawing.Imaging.ImageFormat.Png);
         w.SetHover(true); w.Refresh(); save(w, "widget-hover.png"); w.SetHover(false);
+        Saver.Active = true; w.Refresh(); save(w, "widget-saver.png"); Saver.Active = false;
         w.Demo(0.93f, 97, 84, true, false); w.Refresh(); save(w, "widget-load.png");
         w.Close();
         // 125%: a second form made at that scale (the scale is read once, in the constructor)

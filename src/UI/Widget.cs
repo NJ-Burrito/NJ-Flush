@@ -32,7 +32,7 @@ partial class Widget : Form {
     public static float ForceScale;   // /render-ui: draw at this scale (1.25 for 125%) instead of the screen's   // /render-ui widget: drawn off screen, no tray icon, shortcuts, hooks or timers
     public static Widget ForRender() { return new Widget(); }
     public void SetHover(bool on) { hovered = on; Invalidate(); }
-    public string[] HotkeyErrors = new string[5];   // per action: null, or why the shortcut could not be registered
+    public string[] HotkeyErrors = new string[Settings.Actions.Length];   // per action: null, or why the shortcut could not be registered
     readonly float sc;                              // screen scale (1.25 at 125%)
     int S(float v) { return (int)Math.Round(v * sc); }
     Size Want { get { return new Size(S(224), S(Settings.WidgetBars ? 72 : 46)); } }
@@ -51,7 +51,7 @@ partial class Widget : Form {
         if (!hovered) Opacity = Dim;
         Saver.Poke();
     }
-    public void SuspendHotkeys() { for (int i = 1; i <= 5; i++) UnregisterHotKey(Handle, i); }
+    public void SuspendHotkeys() { for (int i = 1; i <= Settings.Actions.Length; i++) UnregisterHotKey(Handle, i); }
 
     Mem.MemStatus m;
     string pctText = "", gbText = "";
@@ -74,7 +74,7 @@ partial class Widget : Form {
         return new FontFamily("Segoe UI");
     }
     ContextMenuStrip menu;
-    readonly Color bg = Theme.Gdi(Theme.Bg), bgHot = Theme.Gdi(Theme.Surface), edge = Theme.Gdi(Theme.LineStrong), edgeHot = Theme.Gdi(Theme.Ident[0]);
+    readonly Color bg = Theme.Gdi(Theme.Bg), bgHot = Theme.Gdi(Theme.Surface), edge = Theme.Gdi(Theme.LineStrong), edgeHot = Theme.Gdi(Theme.Ident[0]), edgeSaver = Theme.Gdi(Theme.Ident[4]);
     readonly SolidBrush fg = new SolidBrush(Theme.Gdi(Theme.Fg)), mutedB = new SolidBrush(Theme.Gdi(Theme.Muted)), track = new SolidBrush(Theme.Gdi("#223249"));
     readonly SolidBrush ok = new SolidBrush(Theme.Gdi(Theme.Ident[0])), hot = new SolidBrush(Theme.Gdi(Theme.Hot));
     readonly SolidBrush warm = new SolidBrush(Theme.Gdi(Theme.Warn)), red = new SolidBrush(Theme.Gdi(Theme.Crit));
@@ -82,8 +82,10 @@ partial class Widget : Form {
 
     public static void Start() {
         bool first;
-        using (new Mutex(true, "NJ-Flush-Widget", out first)) {
-            if (!first) return;  // one widget only
+        using (var one = new Mutex(true, "NJ-Flush-Widget", out first)) {
+            // one widget only. A flush or an update stops the old one just before: on a slowed CPU it can hold the lock a little longer, and quitting
+            // at once would leave no widget, with Ultra Saver on and nothing to switch it off
+            if (!first) try { if (!one.WaitOne(10000)) return; } catch (AbandonedMutexException) { /* the old widget was stopped: the lock is ours now */ }
             Application.EnableVisualStyles();
             Live.WriteBusy = true; Live.Start();   // the sampler: CPU history for the CPU flush, the efficiency guard
             Saver.Start();   // the widget process only, and before the window: that can take 15 s on a busy PC, with the CPU still held down
@@ -198,7 +200,7 @@ partial class Widget : Form {
         WatchDesktop();
         ApplySettings();   // registers the shortcuts; one taken by another app is reported in Settings
     }
-    protected override void OnHandleDestroyed(EventArgs e) { for (int i = 1; i <= 5; i++) UnregisterHotKey(Handle, i); base.OnHandleDestroyed(e); }
+    protected override void OnHandleDestroyed(EventArgs e) { for (int i = 1; i <= Settings.Actions.Length; i++) UnregisterHotKey(Handle, i); base.OnHandleDestroyed(e); }
 
     protected override void OnShown(EventArgs e) {
         base.OnShown(e);
@@ -214,9 +216,9 @@ partial class Widget : Form {
             wp.flags &= ~0x4u;  // clear SWP_NOZORDER
             Marshal.StructureToPtr(wp, msg.LParam, false);
         }
-        if (msg.Msg == 0x312) {  // WM_HOTKEY: id 1..5 = Settings.Actions
+        if (msg.Msg == 0x312) {  // WM_HOTKEY: id 1..6 = Settings.Actions
             int id = msg.WParam.ToInt32() - 1;
-            if (id == 4) Panel.Open(); else if (id >= 0 && id < 4) TryFlush(Settings.Actions[id]);
+            if (id == 4) Panel.Open(); else if (id == 5) ToggleSaver(); else if (id >= 0 && id < 4) TryFlush(Settings.Actions[id]);
         }
         base.WndProc(ref msg);
     }
@@ -285,19 +287,21 @@ partial class Widget : Form {
         App.FlushNow(kind, false, deep);
     }
     public void Say(string text, int ms) { if (InvokeRequired) { BeginInvoke((Action)delegate { Say(text, ms); }); return; } tip.Show(text, this, 0, -S(48), ms); }
+    void ToggleSaver() { if (Saver.Busy) return; Say(Tx.T("saver.switching"), 1500); Saver.Press(!Saver.Active); }
     // a Windows notification: the widget itself may be under other windows
     public void Notify(string title, string text) { try { BeginInvoke((Action)delegate { if (tray != null) tray.ShowBalloonTip(5000, title, text, ToolTipIcon.Info); }); } catch (InvalidOperationException) { } }
     DateTime lastTry = DateTime.MinValue;
 
-    bool commitTight;
+    bool commitTight, shownSaver;
     int highFor; DateTime lastAuto = DateTime.MinValue;
     void Sample() {
         // a double-click on NJ-Flush.exe asked for the panel (App.Launch): open it, or bring it forward and reload it
         try {
             if (File.Exists(App.PanelRequest)) {
                 bool fresh = (DateTime.Now - File.GetLastWriteTime(App.PanelRequest)).TotalSeconds < 30;
+                string page = File.ReadAllText(App.PanelRequest);
                 File.Delete(App.PanelRequest);
-                if (fresh) Panel.Open(null, true);
+                if (fresh) Panel.Open(View.Pages.Contains(page) ? page : null, true);
             }
         } catch (Exception) { }
         if (!Mem.Status(ref m)) return;
@@ -312,8 +316,8 @@ partial class Widget : Form {
         lock (Live.L) { c = (float)Math.Round(Live.Cpu); v = (float)Math.Round(Live.Vram); gpu = Live.GpuName != null; }
         string tt = Tx.F("tray.base", p, c) + (gpu ? Tx.F("tray.vram", v) : "");
         if (tray != null && tray.Text != tt) tray.Text = tt.Length > 63 ? tt.Substring(0, 63) : tt;   // a tray tooltip holds 63 characters
-        if (p == pctText && g == gbText && tight == commitTight && c == cpu && v == vram && gpu == hasGpu) return;  // repaint only on change
-        pct = (float)(used / total); pctText = p; gbText = g; commitTight = tight; cpu = c; vram = v; hasGpu = gpu;
+        if (p == pctText && g == gbText && tight == commitTight && c == cpu && v == vram && gpu == hasGpu && shownSaver == Saver.Active) return;  // repaint only on change
+        pct = (float)(used / total); pctText = p; gbText = g; commitTight = tight; cpu = c; vram = v; hasGpu = gpu; shownSaver = Saver.Active;
         Invalidate();
     }
 }

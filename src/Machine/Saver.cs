@@ -1,4 +1,4 @@
-// Ultra Saver (1.4): Windows Energy saver ON -> NJ-Flush's own "Ultra Saver" power plan; OFF -> the plan that was active before.
+// Ultra Saver: NJ-Flush's own power plan. On by its button (1.5), or by itself with Windows Energy saver (1.4); off -> the plan that was active before.
 // Replaces Nader's ultra-saver.ps1 (2026-12-16). That watcher started powercfg.exe every 2 s, on a CPU its own plan had just slowed down:
 // measured 2026-12-30, one powercfg call went from 25 ms to 400-775 ms and one switch took 2 min 18 s to confirm. Here everything is a
 // powrprof.dll call in the widget process, and the thread sleeps until Windows reports a change.
@@ -19,6 +19,12 @@ static class Saver {
     static Guid ultra, restore;
     static Thread thread;
     static bool quitting;
+    static int asked;                             // a press waiting for the thread: 1 on, -1 off
+    static volatile int manual;                   // the button overrides the automatic switch: 1 on, -1 off, 0 no override
+    public static volatile bool Busy;             // a press is being carried out
+    public static volatile string Failed;         // why the last press failed, or null
+    public static bool Manual { get { return manual != 0; } }
+    public static bool Running { get { return thread != null; } }
     static int writtenCap = -1;
     static string lastError;
     public static volatile bool Active;           // the Ultra Saver plan is on now
@@ -33,6 +39,7 @@ static class Saver {
     [DllImport("powrprof.dll")] static extern int PowerDuplicateScheme(IntPtr root, ref Guid source, ref IntPtr copy);
     [DllImport("powrprof.dll")] static extern int PowerDeleteScheme(IntPtr root, ref Guid scheme);
     [DllImport("powrprof.dll")] static extern int PowerWriteFriendlyName(IntPtr root, ref Guid scheme, IntPtr sub, IntPtr setting, byte[] name, int bytes);
+    [DllImport("powrprof.dll")] static extern int PowerReadFriendlyName(IntPtr root, ref Guid scheme, IntPtr sub, IntPtr setting, byte[] name, ref int bytes);
     [DllImport("powrprof.dll")] static extern int PowerWriteACValueIndex(IntPtr root, ref Guid scheme, ref Guid sub, ref Guid setting, uint value);
     [DllImport("powrprof.dll")] static extern int PowerWriteDCValueIndex(IntPtr root, ref Guid scheme, ref Guid sub, ref Guid setting, uint value);
     [DllImport("powrprof.dll")] static extern int PowerReadACValueIndex(IntPtr root, ref Guid scheme, ref Guid sub, ref Guid setting, out uint value);
@@ -69,20 +76,31 @@ static class Saver {
         if (ultra == Guid.Empty || want == (active == ultra)) return Guid.Empty;
         return want ? ultra : restore == Guid.Empty || restore == ultra ? Balanced : restore;
     }
-    public static void Parse(string text, out Guid ultra, out Guid restore) {
+    // the override after a press (1 on, -1 off, 0 none). It ends as soon as the automatic switch wants the same, so Energy saver is followed again
+    public static int NextManual(int manual, int press, bool auto) {
+        int m = press != 0 ? press : manual;
+        return m != 0 && (m > 0) == auto ? 0 : m;
+    }
+    public static bool Want(int manual, bool auto) { return manual != 0 ? manual > 0 : auto; }
+    public static void Parse(string text, out Guid ultra, out Guid restore, out int manual) {
         var p = (text ?? "").Split('|');
         Guid.TryParse(p[0], out ultra); restore = Guid.Empty;
         if (p.Length > 1) Guid.TryParse(p[1], out restore);
+        manual = p.Length > 2 && p[2] == "1" ? 1 : p.Length > 2 && p[2] == "-1" ? -1 : 0;
     }
 
     // ---- the widget process only ----
     public static void Start() {
         if (thread != null) return;
+        try { Load(); Active = ultra != Guid.Empty && GetActive() == ultra; Rank(); }   // left on by a flush: ahead of the queue from the first moment
+        catch (Exception e) { Log("start: " + e.Message); }
         // above normal work: the switch back must run while the plan holds the CPU down
         thread = new Thread(Loop) { IsBackground = true, Priority = ThreadPriority.Highest, Name = "NJ-Flush saver" };
         thread.Start();
     }
     public static void Poke() { Wake.Set(); }   // a setting changed
+    // the button, the menu and the shortcut; answered at once through Busy, done by the thread
+    public static void Press(bool on) { if (Busy || !Running) return; Failed = null; Busy = true; Interlocked.Exchange(ref asked, on ? 1 : -1); Wake.Set(); }
 
     static void Loop() {
         IntPtr h;
@@ -94,9 +112,16 @@ static class Saver {
         } catch (EntryPointNotFoundException) { /* before Windows 8: the mode signal is used */ }
         while (true) {
             // both signals change together and the plan switch itself moves the mode: let them settle, then decide once
-            if (Wake.WaitOne(15000)) Thread.Sleep(400);   // 15 s: a plan changed by hand sends no signal
-            try { lock (Gate) { if (quitting) return; if (ultra == Guid.Empty) Load(); Step(Settings.Saver && IsOn(energy, mode, GetActive(), ultra)); } lastError = null; }
-            catch (Exception e) { if (e.Message != lastError) Log("failed: " + e.Message); lastError = e.Message; }   // once, not every 15 s
+            if (Wake.WaitOne(15000) && asked == 0) Thread.Sleep(400);   // 15 s: a plan changed by hand sends no signal. A press needs no settling
+            int press = Interlocked.Exchange(ref asked, 0);
+            try { lock (Gate) { if (quitting) return; if (ultra == Guid.Empty) Load(); 
+                    bool auto = Settings.Saver && IsOn(energy, mode, GetActive(), ultra);
+                    int next = NextManual(manual, press, auto);
+                    if (next != manual) { manual = next; Store(); }   // kept on disk: a flush restarts the widget
+                    Step(Want(manual, auto)); }
+                lastError = null; }
+            catch (Exception e) { if (press != 0) { manual = 0; Failed = e.Message; } if (e.Message != lastError) Log("failed: " + e.Message); lastError = e.Message; }   // once, not every 15 s
+            if (press != 0) Busy = false;
         }
     }
 
@@ -116,10 +141,19 @@ static class Saver {
             var w = Widget.Current; if (w != null) w.Notify(Tx.T(want ? "saver.on" : "saver.off"), Tx.T(want ? "saver.on_d" : "saver.off_d"));
         }
         Active = active == ultra && ultra != Guid.Empty;
+        Rank();
+    }
+
+    // the way back must stay quick: with the CPU held down on a busy PC the panel and the menu wait behind every other app
+    static void Rank() {
+        using (var me = System.Diagnostics.Process.GetCurrentProcess()) {
+            var pc = Active ? System.Diagnostics.ProcessPriorityClass.AboveNormal : System.Diagnostics.ProcessPriorityClass.Normal;
+            if (me.PriorityClass != pc) me.PriorityClass = pc;
+        }
     }
 
     // back to the previous plan now: Quit and /uninstall
-    public static void Restore() { try { lock (Gate) { quitting = true; Step(false); } } catch (Exception e) { Log("failed: " + e.Message); } }
+    public static void Restore() { try { lock (Gate) { quitting = true; Load(); if (manual != 0) { manual = 0; Store(); } Step(false); } } catch (Exception e) { Log("failed: " + e.Message); } }
     public static void Remove() {
         Restore();
         lock (Gate) if (ultra != Guid.Empty && GetActive() != ultra) { PowerDeleteScheme(IntPtr.Zero, ref ultra); ultra = Guid.Empty; try { File.Delete(File_); } catch (IOException) { /* a stale id is harmless: EnsurePlan checks that the plan exists */ } }
@@ -161,8 +195,16 @@ static class Saver {
         if (rc != 0) throw new InvalidOperationException("cannot read the active plan (error " + rc + ")");
         return Take(p);
     }
+    // the name of the plan that is on, or that comes back afterwards; null when Windows does not say
+    public static string PlanName() {
+        if (Live.Demo) return Tx.T("saver.demo_plan");
+        try {
+            Guid g = Active && restore != Guid.Empty ? restore : GetActive(); int size = 512; var b = new byte[size];
+            return PowerReadFriendlyName(IntPtr.Zero, ref g, IntPtr.Zero, IntPtr.Zero, b, ref size) == 0 && size > 2 ? Encoding.Unicode.GetString(b, 0, size).TrimEnd('\0') : null;
+        } catch (InvalidOperationException) { return null; }
+    }
     static Guid Take(IntPtr p) { try { return (Guid)Marshal.PtrToStructure(p, typeof(Guid)); } finally { LocalFree(p); } }
-    static void Load() { if (File.Exists(File_)) Parse(File.ReadAllText(File_), out ultra, out restore); }   // unreadable now: throws, and the loop tries again rather than make a second plan
-    static void Store() { Directory.CreateDirectory(App.Dir); File.WriteAllText(File_, ultra + "|" + restore); }
+    static void Load() { if (File.Exists(File_)) { int m; Parse(File.ReadAllText(File_), out ultra, out restore, out m); manual = m; } }   // unreadable now: throws, and the loop tries again rather than make a second plan
+    static void Store() { Directory.CreateDirectory(App.Dir); File.WriteAllText(File_, ultra + "|" + restore + "|" + manual); }
     static void Log(string s) { try { File.AppendAllText(Flush.LogFile, DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "  Ultra Saver " + s + "\r\n"); } catch (Exception) { /* the log is busy (a flush writes it too): losing a line must not stop a switch */ } }
 }

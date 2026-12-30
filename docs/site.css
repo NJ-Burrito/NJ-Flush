@@ -7,12 +7,12 @@
   --bg: #0a0f17; --bg-2: #0f1723; --line: #1c2735; --text: #e6edf3; --muted: #9aa8b6;
   --accent: #22d3ee; --accent-ink: #062a33; --porcelain: #f1f5f9;
   --t1: #22d3ee; --t2: #facc15; --t3: #fb923c; --t4: #f87171;
-  --c-ram: #22d3ee; --c-cpu: #a78bfa; --c-gpu: #4ade80; --c-all: #e2e8f0; --c-guard: #60a5fa;
+  --c-ram: #22d3ee; --c-cpu: #a78bfa; --c-gpu: #4ade80; --c-all: #e2e8f0; --c-guard: #60a5fa; --c-saver: #f9a8d4;
   --r: 14px; --ease: cubic-bezier(.16, 1, .3, 1);
 }
 @media (prefers-color-scheme: light) {
   :root { --bg: #f4f7fa; --bg-2: #ffffff; --line: #dbe3ea; --text: #0d1620; --muted: #4c5b69; --accent: #0e7490; --accent-ink: #ffffff;
-          --c-ram: #0e7490; --c-cpu: #6d4fd8; --c-gpu: #15803d; --c-all: #334155; --c-guard: #1d4ed8; --t1: #0e7490; --t2: #a16207; --t3: #c2410c; --t4: #b91c1c; }
+          --c-ram: #0e7490; --c-cpu: #6d4fd8; --c-gpu: #15803d; --c-all: #334155; --c-guard: #1d4ed8; --c-saver: #be185d; --t1: #0e7490; --t2: #a16207; --t3: #c2410c; --t4: #b91c1c; }
 }
 * { box-sizing: border-box; margin: 0; }
 html { scroll-behavior: smooth; scroll-padding-top: 16px; }

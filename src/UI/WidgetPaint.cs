@@ -61,7 +61,7 @@ partial class Widget {
         paintW = W_;
         using (var path = Round(new RectangleF(0.5f, 0.5f, W_ - 1, H_ - 1), S(8))) {
             if (hovered) using (var fill = new SolidBrush(bgHot)) gr.FillPath(fill, path);
-            using (var pen = new Pen(hovered ? Color.FromArgb(170, edgeHot) : edge, 1)) gr.DrawPath(pen, path);
+            using (var pen = new Pen(Saver.Active ? edgeSaver : hovered ? Color.FromArgb(170, edgeHot) : edge, 1)) gr.DrawPath(pen, path);
         }
         float inner = W_ - 2 * pad;
         // line 1, one baseline: RAM label, the big %, GB on the right

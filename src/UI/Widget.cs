@@ -49,6 +49,7 @@ partial class Widget : Form {
         }
         Size = Want; Pin(); Invalidate();   // Size, not ClientSize: ClientSize is re-applied after the handle exists with a caption's height added (91 px instead of 62)
         if (!hovered) Opacity = Dim;
+        Saver.Poke();
     }
     public void SuspendHotkeys() { for (int i = 1; i <= 5; i++) UnregisterHotKey(Handle, i); }
 
@@ -85,7 +86,12 @@ partial class Widget : Form {
             if (!first) return;  // one widget only
             Application.EnableVisualStyles();
             Live.WriteBusy = true; Live.Start();   // the sampler: CPU history for the CPU flush, the efficiency guard
-            Application.Run(Current = new Widget());
+            Saver.Start();   // the widget process only, and before the window: that can take 15 s on a busy PC, with the CPU still held down
+            Current = new Widget();
+            // the active plan survives a restart, and the widget may not start with Windows: never leave the CPU held down at sign-out
+            Microsoft.Win32.SystemEvents.SessionEnded += delegate { Saver.Restore(); };
+            Application.Run(Current);
+            Saver.Restore();   // Quit: nobody would switch back later
         }
     }
 
@@ -169,6 +175,7 @@ partial class Widget : Form {
         sb.Append(Tx.F("tip.ram", m.avail / 1073741824.0)).Append("\n").Append(Tx.F("tip.cpu", cpu));
         lock (Live.L) if (Live.GpuName != null) sb.Append("\n").Append(Tx.F("tip.vram", Live.VramUsed, Live.VramTotal, Live.GpuName));
         if (Settings.Guard) sb.Append("\n").Append(Tx.F("tip.guard", Guard.Paused ? Tx.T("tip.guard_paused") : Tx.F("tip.guard_kept", Tx.Plural("process", Guard.Kept))));
+        if (Saver.Active) sb.Append("\n").Append(Tx.T("saver.on"));
         sb.Append("\n").Append(Tx.F("last.line", Settings.Last())).Append("\n").Append(Tx.T("tip.dbl"));
         if (Settings.Hotkey && Settings.Keys_[0].Length > 0) sb.Append("\n").Append(Tx.F("tip.key", Settings.Keys_[0]));
         if (updateTag != null) sb.Append("\n").Append(Tx.F("tip.update", updateTag));
@@ -278,6 +285,8 @@ partial class Widget : Form {
         App.FlushNow(kind, false, deep);
     }
     public void Say(string text, int ms) { if (InvokeRequired) { BeginInvoke((Action)delegate { Say(text, ms); }); return; } tip.Show(text, this, 0, -S(48), ms); }
+    // a Windows notification: the widget itself may be under other windows
+    public void Notify(string title, string text) { try { BeginInvoke((Action)delegate { if (tray != null) tray.ShowBalloonTip(5000, title, text, ToolTipIcon.Info); }); } catch (InvalidOperationException) { } }
     DateTime lastTry = DateTime.MinValue;
 
     bool commitTight;

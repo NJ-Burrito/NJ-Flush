@@ -6,7 +6,7 @@
 //   /preview <tier>     -> plays one tier's animation (light|medium|heavy|clogged) without flushing.
 //   /widget             -> tiny RAM widget above the clock: live "XX%  used/total GB", dim until hovered,
 //                          double-click = the panel, Ctrl+Alt+F = flush all; right-click = flushes, previews, settings, quit.
-//   /uninstall          -> (elevated) removes the task; the widget menu runs it.
+//   /uninstall          -> (elevated) removes the task and the Ultra Saver plan.
 //   /settings           -> the settings window on its own.   /update -> install the latest release quietly.
 //   /panel (or /breakdown) -> the panel on its own: RAM, CPU, GPU and the efficiency guard, with a flush button each.
 // 1.3 (Nader 2026-11-27): four flushes, RAM (toilet), CPU (exhaust fan), GPU (mirror), All (bubble bath); the widget opens the panel;
@@ -71,7 +71,7 @@ static class App {
         if (mode == "/update") {  // quiet update: 0 updated, 1 already latest, 2 GitHub unreachable, 3 refused (checksum / file)
             var u = Updater.Check(); if (u.Error != null) return 2; if (!u.Newer) return 1; return Updater.Apply(u) == null ? 0 : 3;
         }
-        if (mode == "/uninstall") return Run("schtasks.exe", "/delete /tn " + TaskName + " /f", null);
+        if (mode == "/uninstall") { Saver.Remove(); return Run("schtasks.exe", "/delete /tn " + TaskName + " /f", null); }
         if (mode == "/install") return Install() ? 0 : 1;
         // 1.3: only a plain double-click (no argument) installs and opens the panel; an unknown argument does nothing (2026-11-27, a mistyped
         // "NJ-Flush.exe cpu-2" copied a test build over the installed one and ran Flush all)

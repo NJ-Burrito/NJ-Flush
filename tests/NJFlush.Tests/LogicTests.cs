@@ -385,3 +385,31 @@ public class SignatureClips {
         }
     }
 }
+
+// 1.4: Ultra Saver follows Windows Energy saver
+public class UltraSaver {
+    static readonly Guid Hp = Saver.HighPerf, Bal = new Guid("381b4222-f694-41f0-9685-ff5bb260df2e"), Ultra = new Guid("fbc1844f-66c8-46f8-8311-6699f3b26281");
+    [Fact] public void Reads_Energy_saver_from_either_signal() {
+        Assert.True(Saver.IsOn(1, 3, Bal, Ultra)); Assert.True(Saver.IsOn(2, -1, Bal, Ultra)); Assert.True(Saver.IsOn(-1, 0, Bal, Ultra));
+        Assert.True(Saver.IsOn(0, 1, Hp, Ultra)); Assert.True(Saver.IsOn(0, 1, Ultra, Ultra));
+        Assert.False(Saver.IsOn(0, 1, Bal, Ultra));   // the power slider, not Energy saver
+        Assert.False(Saver.IsOn(0, 3, Ultra, Ultra)); Assert.False(Saver.IsOn(-1, -1, Hp, Guid.Empty)); Assert.False(Saver.IsOn(-1, 1, Guid.Empty, Guid.Empty));
+    }
+    [Fact] public void Switches_only_when_needed_and_always_finds_a_way_back() {
+        Assert.Equal(Ultra, Saver.Target(true, Bal, Ultra, Guid.Empty)); Assert.Equal(Guid.Empty, Saver.Target(true, Ultra, Ultra, Bal));
+        Assert.Equal(Bal, Saver.Target(false, Ultra, Ultra, Bal)); Assert.Equal(Guid.Empty, Saver.Target(false, Bal, Ultra, Hp));
+        Assert.Equal(Bal, Saver.Target(false, Ultra, Ultra, Guid.Empty)); Assert.Equal(Bal, Saver.Target(false, Ultra, Ultra, Ultra));
+        Assert.Equal(Guid.Empty, Saver.Target(false, Bal, Guid.Empty, Guid.Empty));   // never used: nothing is touched
+    }
+    [Fact] public void Reads_its_file_and_survives_a_broken_one() {
+        Guid u, r;
+        Saver.Parse(Ultra + "|" + Bal, out u, out r); Assert.Equal(Ultra, u); Assert.Equal(Bal, r);
+        foreach (var bad in new[] { null, "", "x|y", "|" }) { Saver.Parse(bad, out u, out r); Assert.Equal(Guid.Empty, u); Assert.Equal(Guid.Empty, r); }
+    }
+    [Fact] public void Is_off_by_default_and_the_limit_has_a_floor() {
+        Settings.Defaults(); Assert.False(Settings.Saver); Assert.Equal(50, Settings.SaverCap);
+        Settings.Parse(new[] { "saver=1", "savercap=30" }); Assert.True(Settings.Saver); Assert.Equal(30, Settings.SaverCap);
+        Settings.Parse(new[] { "savercap=5" }); Assert.Equal(30, Settings.SaverCap);
+        Settings.Defaults();
+    }
+}

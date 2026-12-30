@@ -106,6 +106,13 @@ partial class View {
         all.Children.Add(Note(Tx.T("set.gpu_note")));
         all.Children.Add(Toggle(Tx.T("set.calm"), Settings.CalmCpu, x => Settings.CalmCpu = x));
 
+        var sav = Card_(body, Tx.T("saver.title"));
+        var son = Toggle(Tx.T("saver.set"), Settings.Saver, x => Settings.Saver = x); sav.Children.Add(son);
+        sav.Children.Add(Note(Tx.T("saver.note")));
+        var cap = SliderRow(Tx.T("saver.cap"), 20, 100, Settings.SaverCap, 5, Tx.T("fmt.pct"), x => Settings.SaverCap = x); sav.Children.Add(cap);
+        sav.Children.Add(Note(Tx.T("saver.cap_note")));
+        son.Click += delegate { cap.IsEnabled = Settings.Saver; }; cap.IsEnabled = Settings.Saver;
+
         var wid = Card_(body, Tx.T("set.widget"));
         wid.Children.Add(Toggle(Tx.T("set.bars"), Settings.WidgetBars, x => Settings.WidgetBars = x));
         wid.Children.Add(SliderRow(Tx.T("set.bright"), 20, 100, Settings.IdleOpacity, 5, Tx.T("fmt.pct"), x => Settings.IdleOpacity = x));

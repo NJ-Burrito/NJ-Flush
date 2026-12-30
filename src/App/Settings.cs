@@ -26,6 +26,7 @@ static class Settings {
     public static int WidgetX = -1, WidgetY = -1;   // the widget's saved spot (screen px); -1 = above the clock
     // 1.3: Flush all restarts the GPU on a Heavy/Clogged tier or VRAM 85%+ (gpureset), calms busy apps (calmcpu); widget bars; the guard
     public static bool GpuReset = true, CalmCpu = true, WidgetBars = true, Guard = true, GuardBattery = true;
+    public static bool Saver = false; public static int SaverCap = 50;   // 1.4: the Ultra Saver plan follows Energy saver; its CPU limit in %
     public static System.Collections.Generic.List<string> GuardApps = new System.Collections.Generic.List<string>(global::Guard.Browsers);
     // shortcuts, one per action (empty = none); Hotkey above switches them all off
     public static readonly string[] Actions = { "all", "ram", "cpu", "gpu", "panel" };
@@ -35,7 +36,7 @@ static class Settings {
     public static void Defaults() {
         Language = "auto"; Animation = Sound = Hotkey = AutoUpdate = true; AutoFlush = RestartExplorer = false;
         Volume = 100; IdleOpacity = 40; AutoAt = 90; Cooldown = 60; MinRam = 75;
-        GpuReset = CalmCpu = WidgetBars = Guard = GuardBattery = true; WidgetX = WidgetY = -1;
+        GpuReset = CalmCpu = WidgetBars = Guard = GuardBattery = true; WidgetX = WidgetY = -1; Saver = false; SaverCap = 50;
         GuardApps = new System.Collections.Generic.List<string>(global::Guard.Browsers);
         Keys_ = (string[])DefaultKeys.Clone();
     }
@@ -70,6 +71,7 @@ static class Settings {
                 else if (k == "widgety" && int.TryParse(v, out n) && n >= -1 && n <= 100000) WidgetY = n;
                 else if (k == "gpureset") GpuReset = b; else if (k == "calmcpu") CalmCpu = b; else if (k == "widgetbars") WidgetBars = b;
                 else if (k == "guard") Guard = b; else if (k == "guardbattery") GuardBattery = b;
+                else if (k == "saver") Saver = b; else if (k == "savercap" && int.TryParse(v, out n) && n >= 20 && n <= 100) SaverCap = n;
                 else if (k == "guardapps") GuardApps = v.Split(',').Select(x => Procs.Short(x.Trim()).ToLowerInvariant()).Where(x => x.Length > 0).Distinct().ToList();
                 else if (k.StartsWith("key.")) {
                     int a = Array.IndexOf(Actions, k.Substring(4)); string norm = Hotkeys.Normal(v);
@@ -82,9 +84,9 @@ static class Settings {
             Directory.CreateDirectory(App.Dir);
             File.WriteAllText(File_, string.Format("language=" + Language + "\r\nanimation={0}\r\nsound={1}\r\nrestartexplorer={2}\r\nautoflush={3}\r\nautoat={4}\r\ncooldown={5}\r\n" +
                 "hotkey={6}\r\nvolume={7}\r\nidleopacity={8}\r\nautoupdate={9}\r\ngpureset={10}\r\ncalmcpu={11}\r\nwidgetbars={12}\r\nguard={13}\r\n" +
-                "guardbattery={14}\r\nguardapps={15}\r\nminram={16}\r\nwidgetx={17}\r\nwidgety={18}\r\n",
+                "guardbattery={14}\r\nguardapps={15}\r\nminram={16}\r\nwidgetx={17}\r\nwidgety={18}\r\nsaver={19}\r\nsavercap={20}\r\n",
                 Animation ? 1 : 0, Sound ? 1 : 0, RestartExplorer ? 1 : 0, AutoFlush ? 1 : 0, AutoAt, Cooldown, Hotkey ? 1 : 0, Volume, IdleOpacity, AutoUpdate ? 1 : 0,
-                GpuReset ? 1 : 0, CalmCpu ? 1 : 0, WidgetBars ? 1 : 0, Guard ? 1 : 0, GuardBattery ? 1 : 0, string.Join(",", GuardApps), MinRam, WidgetX, WidgetY) +
+                GpuReset ? 1 : 0, CalmCpu ? 1 : 0, WidgetBars ? 1 : 0, Guard ? 1 : 0, GuardBattery ? 1 : 0, string.Join(",", GuardApps), MinRam, WidgetX, WidgetY, Saver ? 1 : 0, SaverCap) +
                 string.Concat(Actions.Select((a, i) => "key." + a + "=" + Keys_[i] + "\r\n")));
         } catch (Exception) { }
     }

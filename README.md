@@ -89,6 +89,13 @@ Windows 11 puts background apps in efficiency mode (lowest priority, slow cores)
 come back to them. NJ-Flush keeps the apps on its list out of that mode, every 3 seconds, with no admin rights and almost no CPU.
 The browsers are on the list by default. The guard page shows what Windows has throttled right now and adds any app with one click.
 
+### Ultra Saver
+
+Off by default. Turn it on in Settings, then use Energy saver in Windows as usual. When Energy saver goes on, NJ-Flush switches to its
+own **Ultra Saver** power plan: a CPU limit you choose, no turbo, passive cooling, and the saving settings for the screen, disk, Wi-Fi,
+USB and graphics. When Energy saver goes off, the plan you had before comes back. It waits for Windows to report the change, so it
+costs no CPU, and it needs no admin rights. The widget must be running. Quitting NJ-Flush or switching the setting off restores your plan.
+
 ### Widget and tray icon
 
 <img src="docs/shots/widget.png" width="240" alt="The widget: RAM in use with a coloured bar, and two thin bars for CPU and VRAM below it" align="right">
@@ -122,7 +129,7 @@ The panel, the widget and the overlays have an Arabic version with right-to-left
 | Deep flush | the panel's RAM page: the 1.2 flush (empties every working set, writes changed pages to disk, purges the whole cache); use it rarely |
 | Watch an animation without flushing | right-click > **Preview animations**, or Settings > Preview |
 | Update | right-click > **Check for updates...**, or Settings > Updates. A newer GitHub release is downloaded, checked against its SHA-256 and swapped in; the widget restarts by itself. |
-| Remove it | run `NJ-Flush.exe /uninstall` as administrator (removes the scheduled task), then delete `%LOCALAPPDATA%\NJ-Flush` |
+| Remove it | run `NJ-Flush.exe /uninstall` as administrator (removes the scheduled task and the Ultra Saver plan), then delete `%LOCALAPPDATA%\NJ-Flush` |
 
 ### Command-line switches
 
@@ -157,6 +164,8 @@ The panel's Settings page (right-click > **Settings...**, or `NJ-Flush.exe /sett
 | Flush all also calms busy apps | on | the CPU flush, as part of Flush all |
 | Keep browsers out of efficiency mode | on | the efficiency guard; the apps are chosen on the panel's guard page |
 | Pause while on battery | on | efficiency mode saves battery, so the guard rests then |
+| Ultra Saver | off | while Windows Energy saver is on, uses the Ultra Saver power plan |
+| CPU limit while saving | 50% | 20 to 100%; lower saves more, and at 30% a busy PC becomes very slow |
 | Show CPU and VRAM under the RAM bar | on | the widget's two thin bars |
 | Brightness when idle | 40% | how visible the widget is when the mouse is not on it |
 | Start the widget with Windows | off | starts the widget when you sign in |
@@ -212,7 +221,7 @@ build.cmd                     REM -> dist\NJ-Flush.exe (C# 5, csc.exe from the F
 |---|---|
 | `src/App/` | start-up and command-line switches, the installer and the flush task, settings, updates |
 | `src/Flush/` | one flush job (RAM, CPU, GPU, All) as the elevated task runs it, the memory calls, leftover helpers |
-| `src/Machine/` | processes, CPU, GPU (DXGI, PDH), efficiency mode, the guard, the sampler, shortcuts |
+| `src/Machine/` | processes, CPU, GPU (DXGI, PDH), efficiency mode, the guard, Ultra Saver, the sampler, shortcuts |
 | `src/UI/` | the panel (one file per page), its design system, the widget, the RAM breakdown, off-screen renders |
 | `src/Scenes/` | the animations: the toilet, the fan, the mirror, the shower, each with its parts file (beats and sound cues: `design/1.3-scenes.md`) |
 | `src/Text/Strings.cs` | every text in English and Arabic |

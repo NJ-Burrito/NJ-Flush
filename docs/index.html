@@ -51,7 +51,7 @@
    "url": "https://nj-burrito.github.io/NJ-Flush/",
    "downloadUrl": "https://github.com/NJ-Burrito/NJ-Flush/releases/latest",
    "codeRepository": "https://github.com/NJ-Burrito/NJ-Flush",
-   "softwareVersion": "1.3.3",
+   "softwareVersion": "1.4.0",
    "applicationCategory": "UtilitiesApplication",
    "operatingSystem": "Windows 10, Windows 11",
    "image": [
@@ -65,6 +65,7 @@
     "Deep flush empties every working set, writes the modified page list and clears the standby list",
     "Panel in the style of Task Manager with RAM, CPU, GPU and Efficiency guard pages and Settings",
     "Efficiency guard keeps browsers and chosen apps out of Windows 11 efficiency mode",
+    "Ultra Saver power plan that follows Windows Energy saver",
     "Draggable widget with RAM, CPU and VRAM bars and a hidden-icon tray icon",
     "Changeable keyboard shortcuts",
     "Full Arabic interface, right to left",
@@ -261,7 +262,7 @@
       </div>
       <div class="shot" id="shot-set" role="tabpanel" aria-labelledby="tab-set">
         <div class="frame"><img src="shots/panel-settings.png" width="984" height="701" alt="The Settings page of the NJ-Flush panel." loading="lazy" decoding="async"></div>
-        <p class="cap">Settings: animations, sound, the 75% level, wait between flushes, auto-flush, shortcuts and language. Every change is saved at once.</p>
+        <p class="cap">Settings: animations, sound, the 75% level, wait between flushes, auto-flush, Ultra Saver, shortcuts and language. Every change is saved at once.</p>
       </div>
     </div>
     <div class="bullets reveal"><p><strong>Task Manager habits</strong>Tiles on the left, the chosen page on the right: a big value, a 60-second graph, the top apps with End, and the page's own flush button counting down its wait.</p><p><strong>Flush all is always there</strong>The bottom bar keeps Flush all, with its shortcut, on every page.</p><p><strong>Nothing moves under your mouse</strong>Lists do not refresh under the pointer, so a button never moves while you aim at it.</p></div>
@@ -274,6 +275,7 @@
         <h2 class="reveal">Keeps your browser fast when you come back to it.</h2>
         <p class="reveal">Windows 11 puts apps it thinks are in the background into efficiency mode: lowest priority, slow cores. Browsers and editors then stutter and load slowly when you return to them.</p>
         <ul class="checks reveal"><li>Keeps the apps on its list out of efficiency mode, checking every 3 seconds. The browsers are on it by default.</li><li>No admin rights, no service, no driver, almost no CPU.</li><li>The Efficiency guard page shows what Windows has throttled right now, and adds any app with one click.</li><li>Rests while the PC is on battery, because efficiency mode saves battery (a setting).</li></ul>
+        <p class="reveal"><strong>Ultra Saver, for the opposite case.</strong> Turn it on in Settings, and when Windows Energy saver goes on, NJ-Flush switches to its own power plan: a CPU limit you choose, no turbo, quiet cooling. When Energy saver goes off, your previous plan comes back.</p>
         
       </div>
       <figure class="reveal"><div class="frame"><img src="shots/panel-guard.png" width="984" height="701" alt="The Efficiency guard page of the NJ-Flush panel: the apps Windows has put in efficiency mode, with a switch to keep each one out." loading="lazy" decoding="async"></div></figure>

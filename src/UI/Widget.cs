@@ -88,6 +88,8 @@ partial class Widget : Form {
             Live.WriteBusy = true; Live.Start();   // the sampler: CPU history for the CPU flush, the efficiency guard
             Saver.Start();   // the widget process only, and before the window: that can take 15 s on a busy PC, with the CPU still held down
             Current = new Widget();
+            // the active plan survives a restart, and the widget may not start with Windows: never leave the CPU held down at sign-out
+            Microsoft.Win32.SystemEvents.SessionEnded += delegate { Saver.Restore(); };
             Application.Run(Current);
             Saver.Restore();   // Quit: nobody would switch back later
         }
